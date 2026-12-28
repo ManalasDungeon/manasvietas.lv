@@ -5,3 +5,4 @@
 .kluda h1{font:400 clamp(2rem,6vw,3rem)/1.1 var(--virsraksts); margin:0 0 .4em}
 .kluda p{font-size:1.15rem}
 .kluda a{font-weight:500}
+.kluda__linkit{display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.2rem; margin-top:1.4rem}

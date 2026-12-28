@@ -92,8 +92,8 @@ function turvaotsakkeet(): void
 {
     if (headers_sent()) { return; }
     /* style-src-attr: kartta (karte.php) ja sääkaaviot sijoittavat merkit style-attribuutin CSS-muuttujilla (--x, --y);
-       <style>-elementit ja skriptit vain omista tiedostoista. */
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; "
+       <style>-elementit ja skriptit vain omista tiedostoista. img-src manalasdungeon.lv: blogikuvat (includes/kanta.php). */
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://manalasdungeon.lv; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; "
         . "connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests");
 }
 turvaotsakkeet();

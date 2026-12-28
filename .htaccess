@@ -10,10 +10,13 @@ RewriteRule ^ https://xn--mansviets-7bbf.lv%{REQUEST_URI} [R=301,L]
 
 # ----- Siistit osoitteet: /joga avaa joga.php:n (kieliversiot ?lang=en / ?lang=fi) -----
 # Sama lista: tests/router.php ja sitemap.php (SIVUT).
-RewriteRule ^(joga|pranajama|vidzeme|karte)/$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
-RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/(joga|pranajama|vidzeme|karte)\.php[\s?] [NC]
-RewriteRule ^(joga|pranajama|vidzeme|karte)\.php$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
-RewriteRule ^(joga|pranajama|vidzeme|karte)$ $1.php [L,QSA]
+RewriteRule ^(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)/$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)\.php[\s?] [NC]
+RewriteRule ^(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)\.php$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+RewriteRule ^(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)$ $1.php [L,QSA]
+# Blogin päivityksen oma sivu: /blogi/12-novembra-pedeja-lapa → zina.php?id=12
+# (otsikko-osa vain luettavuutta varten; zina.php ohjaa väärän tai vanhan muodon oikeaan 301:llä)
+RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ zina.php?id=$1 [L,QSA]
 
 # ----- Sivukartta PHP:n kautta -----
 RewriteRule ^sitemap\.xml$ sitemap.php [L]

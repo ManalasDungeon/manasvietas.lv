@@ -6,7 +6,7 @@
  */
 'use strict';
 const { chromium } = require('playwright');
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -56,9 +56,25 @@ function tuntisarjat(site) {
 }
 tuntisarjat(MD_JUURI);
 
+/* Testitietokanta (blogi, matkablogi, vieraskirja): oma tilapäinen kanta, EI koskaan tuotanto. Tuotannossa
+   sivut lukevat manalasdungeon.lv:n db_config.php:n; testikopioon tulee sen tilalle testiasetus. */
+fs.copyFileSync(path.join(__dirname, 'fixtures', 'db_config.test.php'), path.join(MD_JUURI, 'db_config.php'));
+const KANTA = process.env.TEST_DB_NAME || 'manasvietas_test';
+const mysqlArgs = (extra = []) => ['-h', process.env.TEST_DB_HOST || '127.0.0.1', '-u', process.env.TEST_DB_USER || 'manalas_test',
+  '--default-character-set=utf8mb4', ...extra, KANTA];
+const mysqlEnv = () => ({ ...process.env, MYSQL_PWD: process.env.TEST_DB_PASS || 'manalas_test' });
+const dbQuery = (sql) => execFileSync('mysql', mysqlArgs(['-N', '-B', '-e', sql]), { env: mysqlEnv() }).toString().trim();
+function kantaAlusta() {
+  for (const f of ['schema.sql', 'seed.sql']) {
+    execFileSync('mysql', mysqlArgs(), { input: fs.readFileSync(path.join(__dirname, 'fixtures', f)), env: mysqlEnv(), stdio: ['pipe', 'ignore', 'pipe'] });
+  }
+}
+kantaAlusta();
+
 async function palvelin() {
   if (process.env.ORIGIN) return null;
-  const p = spawn('php', ['-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore', env: { ...process.env, MV_MD_JUURI: MD_JUURI } });
+  /* MV_KUVAT_URL: blogikuvat testipalvelimelta (router.php jakaa ne md-kansiosta), ei manalasdungeon.lv:ltä */
+  const p = spawn('php', ['-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore', env: { ...process.env, MV_MD_JUURI: MD_JUURI, MV_KUVAT_URL: '/blogi_kuvat/' } });
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(ORIGIN + '/'); if (r.ok) return p; } catch (e) { /* ei vielä */ }
     await new Promise((r) => setTimeout(r, 100));
@@ -164,8 +180,11 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
+        /* kertaluonteiset tuloanimaatiot (esim. vieraskirjan kortit) loppuun ennen kontrastimittausta, enintään 3 s */
+        await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
+          new Promise((r) => setTimeout(r, 3000))]));
         await page.evaluate(AXE);
         const res = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }));
         const vakavat = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact) || ['region', 'landmark-one-main'].includes(v.id));
@@ -174,7 +193,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -194,8 +213,9 @@ async function checkPalvelin() {
     rec('palvelin', '404: tuntematon osoite antaa 404:n ja oman sivun', e.status === 404 && eT.includes('Šī vieta nav kartē'), String(e.status));
     const s = await fetch(url('/sitemap.xml')); const sT = await s.text();
     const locs = [...sT.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama'].flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
-    rec('palvelin', 'sivukartta: kaikki sivut kolmella kielellä hreflang-linkein', s.status === 200 &&
+    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
+      .flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
+    rec('palvelin', 'sivukartta: kaikki sivut ja julkaistut blogipäivitykset kolmella kielellä hreflang-linkein (ei luonnosta)', s.status === 200 &&
       locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === odotetut.length * 3, locs.join());
     const i = await fetch(url('/includes/osiot.php'));
     rec('palvelin', 'includes/ ei ole suoraan luettavissa', i.status === 403, String(i.status));
@@ -217,7 +237,9 @@ async function checkJoga(browser) {
   page.on('console', (m) => { if (m.type() === 'error') virheet.push(m.text()); });
   try {
     for (const [polku, h1] of [['/joga', { lv: 'Joga', en: 'Yoga', fi: 'Jooga' }], ['/pranajama', { lv: 'Prānājāma', en: 'Pranayama', fi: 'Pranayama' }],
-        ['/vidzeme', { lv: 'Piedzīvo Vidzemi', en: 'Experience Vidzeme', fi: 'Koe Vidzeme' }], ['/karte', { lv: 'Vidzeme dzīvajā kartē', en: 'Vidzeme on a living map', fi: 'Vidzeme elävällä kartalla' }]]) {
+        ['/vidzeme', { lv: 'Piedzīvo Vidzemi', en: 'Experience Vidzeme', fi: 'Koe Vidzeme' }], ['/karte', { lv: 'Vidzeme dzīvajā kartē', en: 'Vidzeme on a living map', fi: 'Vidzeme elävällä kartalla' }],
+        ['/blogi', { lv: 'Manas ziņas', en: 'My news', fi: 'Omat uutiset' }], ['/celojums', { lv: 'Ceļojums pa Latviju', en: 'A journey through Latvia', fi: 'Matka halki Latvian' }],
+        ['/viesu_gramata', { lv: 'Viesu grāmata', en: 'Guestbook', fi: 'Vieraskirja' }]]) {
       for (const lang of KIELET) {
         const v = await page.goto(url(polku, lang), { waitUntil: 'load' });
         const r = await page.evaluate(() => ({
@@ -237,7 +259,7 @@ async function checkJoga(browser) {
         const paluu = polku === '/pranajama' ? kanoninen.replace('pranajama', 'joga') : 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang);
         rec('alasivut', `${polku} · ${lang}: 200, otsikko, canonical ja hreflang uudessa osoitteessa, paluu ${polku === '/pranajama' ? 'joogasivulle' : 'etusivulle'}, alatunniste, murupolku`,
           v.status() === 200 && r.h1 === h1[lang] && r.title.endsWith('— Manās vietās') && r.canonical === kanoninen && r.hreflang === 4 &&
-          r.paluu === paluu && r.kieli === lang.toUpperCase() && r.ala.length === 2 && r.ala[1].startsWith('https://manalasdungeon.lv/') &&
+          r.paluu === paluu && r.kieli === lang.toUpperCase() && r.ala.length >= 2 && r.ala[1].startsWith('https://manalasdungeon.lv/') &&
           Array.isArray(r.ld) && r.ld[0] === 'Manās vietās' && r.vanhat.length === 0, JSON.stringify(r));
         if (lang === 'lv') {
           const kuva = await page.$eval('meta[property="og:image"]', (m) => m.content).catch(() => '');
@@ -249,7 +271,7 @@ async function checkJoga(browser) {
     await page.goto(url('/joga'), { waitUntil: 'load' });
     const pj = await page.evaluate(() => [...document.querySelectorAll('a[href*="pranajama"]')].map((a) => a.href));
     rec('jooga', 'joga: linkit Prānājāmaan vievät saman sivuston sivulle', pj.length >= 2 && pj.every((h) => h === 'https://xn--mansviets-7bbf.lv/pranajama'), pj.join());
-    rec('alasivut', 'joga, prānājāma, vidzeme ja karte: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
+    rec('alasivut', 'kaikki alasivut: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('jooga', 'joga', false, e.message.split('\n')[0]);
   } finally { await ctx.close(); }
@@ -518,6 +540,206 @@ async function checkRevontulet(browser) {
   } finally { await ctx.close(); }
 }
 
+/* ---------- Blogi, uutissivu, matkablogi, RSS ja vieraskirja (siirretty manalasdungeon.lv:ltä 28.12.2026) ---------- */
+const MV = 'https://xn--mansviets-7bbf.lv/';
+function virheKuuntelija(page) {
+  const v = [];
+  page.on('pageerror', (e) => v.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') v.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400) v.push(r.status() + ' ' + r.url()); });
+  return v;
+}
+
+async function checkBlogi(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  try {
+    await page.goto(url('/blogi'), { waitUntil: 'load' });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({
+      otsikot: [...document.querySelectorAll('article.zina .zina-title')].map((e) => e.textContent.trim()),
+      linkit: [...document.querySelectorAll('article.zina .zina-title a')].map((a) => a.href),
+      html: [...document.querySelectorAll('.zina-text')].some((t) => t.querySelector('b, script')),
+      raaka: document.body.textContent.includes('<b>ei saa</b>'),
+      kuva: (() => { const i = document.querySelector('.zina-fig img'); return i ? [i.complete && i.naturalWidth > 0, i.currentSrc] : null; })(),
+      matka: document.querySelector('.zinas-bottom a[href*="celojums"]')?.href,
+      rss: document.querySelector('link[type="application/rss+xml"]')?.href,
+      ala: [...document.querySelectorAll('.mvf__copy a')].map((a) => a.href),
+    }));
+    rec('blogi', 'blogi: julkaistut päivitykset uusin ensin, luonnos ei näy, otsikot linkkaavat omalle sivulle uudessa osoitteessa',
+      r.otsikot.join('|') === 'Marraskuinen aamu|Testiuutinen kaksi' && r.linkit[0] === MV + 'blogi/1-marraskuinen-aamu', JSON.stringify(r.otsikot.concat(r.linkit)));
+    rec('blogi', 'blogi: teksti näkyy tekstinä (ei HTML:ää eikä skriptiä)', !r.html && r.raaka, JSON.stringify(r));
+    rec('blogi', 'blogi: blogikuva latautuu (WebP-versio blogikuvien kansiosta)', !!r.kuva && r.kuva[0] && /\/blogi_kuvat\/marraskuun_aamu(-900)?\.webp$/.test(r.kuva[1]), JSON.stringify(r.kuva));
+    rec('blogi', 'blogi: matkablogi, RSS ja alatunnisteen RSS uudessa osoitteessa', r.matka === MV + 'celojums' && r.rss === MV + 'rss' && r.ala.includes(MV + 'rss'), JSON.stringify(r));
+    await page.click('.zina-fig img');
+    const auki = await page.evaluate(() => { const d = document.querySelector('div[role=dialog]'); return d && getComputedStyle(d).display === 'flex' ? d.querySelector('img').getAttribute('src') : null; });
+    await page.keyboard.press('Escape');
+    const kiinni = await page.evaluate(() => getComputedStyle(document.querySelector('div[role=dialog]')).display);
+    rec('blogi', 'blogi: kuvan suurennus avautuu suurimpaan WebP-versioon ja sulkeutuu Escillä', /marraskuun_aamu\.webp$/.test(auki || '') && kiinni === 'none', `${auki} / ${kiinni}`);
+    await page.goto(url('/blogi?kk=2026-11'), { waitUntil: 'load' });
+    const kk = await page.evaluate(() => [document.querySelectorAll('article.zina').length, document.querySelector('meta[name=robots]').content, document.querySelector('.zinas-lead').textContent]);
+    await page.goto(url('/blogi?kk=2026-10', 'fi'), { waitUntil: 'load' });
+    const tyhja = await page.evaluate(() => document.querySelector('.zinas-empty')?.textContent);
+    rec('blogi', 'blogi: kuukausiarkisto (?kk=) näyttää kuukauden päivitykset, noindex; tyhjä kuukausi kertoo sen', kk[0] === 2 && kk[1] === 'noindex, follow' && kk[2] === 'Novembris 2026' && tyhja === 'Tältä kuukaudelta ei ole uutisia.', JSON.stringify([kk, tyhja]));
+    rec('blogi', 'blogi: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('blogi', 'blogi', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
+async function checkZina(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.puhelin, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  try {
+    const v = await page.goto(url('/blogi/1-marraskuinen-aamu', 'fi'), { waitUntil: 'load' });
+    const r = await page.evaluate(() => ({
+      h1: document.querySelector('h1')?.textContent.trim(),
+      canonical: document.querySelector('link[rel=canonical]')?.href,
+      og: document.querySelector('meta[property="og:image"]')?.content,
+      vanhempi: document.querySelector('a[rel=prev]')?.href,
+      uudempi: document.querySelector('a[rel=next]')?.href || null,
+      paluu: document.querySelector('.paluu')?.href,
+      ld: (() => { try { const g = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph']; return [g[0]['@type'], g[0].headline, g[1].itemListElement.map((i) => i.name).join(' › ')]; } catch (e) { return null; } })(),
+      kieli: [...document.querySelectorAll('.kv a')].map((a) => a.href),
+    }));
+    rec('blogi', 'uutissivu: otsikko, canonical, jakokuvana päivityksen kuva, edellinen päivitys, paluu blogiin, BlogPosting ja murupolku',
+      v.status() === 200 && r.h1 === 'Marraskuinen aamu' && r.canonical === MV + 'blogi/1-marraskuinen-aamu?lang=fi' &&
+      r.og === 'https://manalasdungeon.lv/blogi_kuvat/marraskuun_aamu.jpg' && r.vanhempi === MV + 'blogi/2-testiuutinen-kaksi?lang=fi' && r.uudempi === null &&
+      r.paluu === MV + 'blogi?lang=fi' && JSON.stringify(r.ld) === JSON.stringify(['BlogPosting', 'Marraskuinen aamu', 'Manās vietās › Omat uutiset › Marraskuinen aamu']) &&
+      r.kieli[0] === MV + 'blogi/1-marraskuinen-aamu', JSON.stringify(r));
+    await page.goto(url('/blogi/2-testiuutinen-kaksi'), { waitUntil: 'load' });
+    const og2 = await page.$eval('meta[property="og:image"]', (m) => m.content);
+    rec('blogi', 'uutissivu ilman kuvaa: jakokuvana blogin kuva (repossa)', og2 === 'https://raw.githubusercontent.com/ManalasDungeon/manasvietas.lv/main/images/blogi_bg.jpg', og2);
+    const o = await fetch(url('/blogi/1'), { redirect: 'manual' });
+    const o2 = await fetch(url('/blogi/1-vanha-otsikko?lang=en'), { redirect: 'manual' });
+    rec('blogi', 'uutissivu: lyhyt tai vanha osoite ohjautuu pysyvästi (301) kanoniseen', o.status === 301 && o.headers.get('location') === MV + 'blogi/1-marraskuinen-aamu' &&
+      o2.status === 301 && o2.headers.get('location') === MV + 'blogi/1-marraskuinen-aamu?lang=en', `${o.status} ${o.headers.get('location')} / ${o2.status} ${o2.headers.get('location')}`);
+    const l = await fetch(url('/blogi/3'), { redirect: 'manual' });
+    const m = await fetch(url('/blogi/999-ei-ole'), { redirect: 'manual' });
+    const lT = await l.text();
+    rec('blogi', 'uutissivu: luonnos ja tuntematon päivitys antavat 404:n (ei sisältöä)', l.status === 404 && m.status === 404 && !lT.includes('Piilotettu'), `${l.status} ${m.status}`);
+    rec('blogi', 'uutissivu: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('blogi', 'uutissivu', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
+async function checkCelojums(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  try {
+    await page.goto(url('/celojums', 'en'), { waitUntil: 'load' });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(900);
+    const r = await page.evaluate(() => ({
+      otsikot: [...document.querySelectorAll('.cel-zina .cel-title')].map((e) => e.textContent.trim()),
+      nakyvat: document.querySelectorAll('.cel-zina.vis').length,
+      vaakunat: [...document.querySelectorAll('.cel-vaakuna img')].map((i) => i.complete && i.naturalWidth > 0),
+      vieraskirja: document.querySelector('.cel-btn')?.href,
+    }));
+    rec('blogi', 'matkablogi: merkinnät uusin ensin, tulevat esiin (celojums.js), vaakunat latautuvat, vieraskirja uudessa osoitteessa',
+      r.otsikot.join('|') === '2. diena — Valmiera|1. diena — Vitrupe' && r.nakyvat === 2 && r.vaakunat.length === 2 && r.vaakunat.every(Boolean) &&
+      r.vieraskirja === MV + 'viesu_gramata?lang=en', JSON.stringify(r));
+    rec('blogi', 'matkablogi: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('blogi', 'matkablogi', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
+async function checkRss() {
+  try {
+    const r = await fetch(url('/rss'));
+    const t = await r.text();
+    const linkit = [...t.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)].map((m) => m[1]);
+    const guid = [...t.matchAll(/<guid[^>]*>([^<]+)<\/guid>/g)].map((m) => m[1]);
+    rec('blogi', 'RSS: syöte, kaksi julkaistua päivitystä uusin ensin, linkit uuteen osoitteeseen, tunnisteet ennallaan (lukijat eivät näytä vanhoja uusina)',
+      r.status === 200 && (r.headers.get('content-type') || '').startsWith('application/rss+xml') &&
+      linkit.join() === [MV + 'blogi/1-marraskuinen-aamu', MV + 'blogi/2-testiuutinen-kaksi'].join() &&
+      guid.join() === 'https://manalasdungeon.lv/blogi#zina-1,https://manalasdungeon.lv/blogi#zina-2' &&
+      t.includes('&lt;img src=&quot;/blogi_kuvat/marraskuun_aamu.jpg&quot;') && !t.includes('Piilotettu') && t.includes(`<atom:link href="${MV}rss"`), `${r.status} ${linkit} ${guid}`);
+  } catch (e) {
+    rec('blogi', 'RSS', false, e.message);
+  }
+}
+
+async function checkVieraskirja(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  const lukumaara = () => Number(dbQuery("SELECT COUNT(*) FROM viesu_gramata WHERE nosaukums LIKE 'Testi%'"));
+  try {
+    dbQuery("DELETE FROM viesu_gramata WHERE nosaukums LIKE 'Testi%'");
+    await page.goto(url('/viesu_gramata', 'fi'), { waitUntil: 'load' });
+    const r = await page.evaluate(() => ({
+      nimet: [...document.querySelectorAll('.gb-entry .gb-name')].map((e) => e.textContent.trim()),
+      html: !!document.querySelector('.gb-text img'),
+      linkki: document.querySelector('.gb-entry-link')?.rel,
+      kortti: getComputedStyle(document.querySelector('.gb-card')).borderRadius,
+      otsikko: getComputedStyle(document.querySelector('.gb-title')).fontFamily,
+    }));
+    rec('vieraskirja', 'vieraskirja: hyväksytyt viestit uusin ensin, odottava ei näy, teksti ei HTML:ää, linkit nofollow ugc, kortit ja koristefontti',
+      r.nimet.join() === 'Matti,Ilze' && !r.html && r.linkki === 'nofollow noopener ugc' && r.kortti === '18px' && r.otsikko.startsWith('"Great Vibes"'), JSON.stringify(r));
+    await page.fill('#nosaukums', 'Testi Vieras');
+    await page.fill('#zina', 'Terveisiä testistä.');
+    await Promise.all([page.waitForNavigation(), page.click('.gb-submit')]);
+    const ok = await page.evaluate(() => [location.search, document.querySelector('.gb-msg-ok')?.textContent || '', [...document.querySelectorAll('.gb-name')].map((e) => e.textContent).join()]);
+    const rivi = dbQuery("SELECT apstiprinats, LENGTH(ip_hash) FROM viesu_gramata WHERE nosaukums = 'Testi Vieras'");
+    rec('vieraskirja', 'lähetys: tallentuu odottamaan hyväksyntää (IP vain tiivisteenä), kiitos uudelleenohjauksen (303) jälkeen, ei näy vielä listassa',
+      ok[0] === '?lang=fi&kiitos=1' && ok[1].startsWith('Kiitos!') && !ok[2].includes('Testi') && rivi === '0\t64', JSON.stringify([ok, rivi]));
+    await page.fill('#nosaukums', 'Testi Toinen');
+    await page.fill('#zina', 'Heti perään.');
+    await Promise.all([page.waitForNavigation(), page.click('.gb-submit')]);
+    const raja = await page.evaluate(() => [...document.querySelectorAll('.gb-msg-err')].map((e) => e.textContent).join());
+    rec('vieraskirja', 'pyyntöraja: toinen viesti heti perään hylätään ystävällisesti, lomake säilyttää tekstin', raja === 'Odota hetki ennen seuraavan viestin lähettämistä.' &&
+      (await page.inputValue('#zina')) === 'Heti perään.' && lukumaara() === 1, raja);
+    await page.$eval('input[name=csrf]', (i) => { i.value = 'vaara'; });
+    await Promise.all([page.waitForNavigation(), page.click('.gb-submit')]);
+    const csrf = await page.evaluate(() => [...document.querySelectorAll('.gb-msg-err')].map((e) => e.textContent).join());
+    rec('vieraskirja', 'CSRF: väärä tunnus hylätään (istuntovirhe), mitään ei tallennu', csrf === 'Istuntovirhe. Yritä uudelleen.' && lukumaara() === 1, csrf);
+    dbQuery("DELETE FROM viesu_gramata WHERE nosaukums LIKE 'Testi%'");
+    await page.goto(url('/viesu_gramata'), { waitUntil: 'load' });
+    await page.fill('#nosaukums', 'Testi Botti');
+    await page.fill('#zina', 'Roskaa.');
+    await page.$eval('input[name=website]', (i) => { i.value = 'https://roska.example'; });
+    await Promise.all([page.waitForNavigation(), page.click('.gb-submit')]);
+    const botti = await page.evaluate(() => !!document.querySelector('.gb-msg-ok'));
+    rec('vieraskirja', 'hunajapurkki: botti saa kiitoksen, mutta mitään ei tallennu', botti && lukumaara() === 0, String(botti));
+    rec('vieraskirja', 'vieraskirja: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('vieraskirja', 'vieraskirja', false, e.message.split('\n')[0]);
+  } finally {
+    try { dbQuery("DELETE FROM viesu_gramata WHERE nosaukums LIKE 'Testi%'"); } catch (e) { /* ei kantaa */ }
+    await ctx.close();
+  }
+}
+
+/* Tietokantakatko: toinen testipalvelin, jonka tietokantayhteys ei voi onnistua (portti 1) → 503-sivu, sivukartta silti */
+async function checkKatko() {
+  if (process.env.ORIGIN) return;
+  const KP = 8126, KO = `http://127.0.0.1:${KP}`;
+  const p = spawn('php', ['-S', `127.0.0.1:${KP}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore',
+    env: { ...process.env, MV_MD_JUURI: MD_JUURI, MV_KUVAT_URL: '/blogi_kuvat/', TEST_DB_HOST: '127.0.0.1;port=1' } });
+  try {
+    for (let i = 0; i < 50; i++) { try { if ((await fetch(KO + '/')).ok) break; } catch (e) { /* ei vielä */ } await new Promise((r) => setTimeout(r, 100)); }
+    for (const [polku, teksti] of [['/blogi', 'Mirklīti — drīz atgriezīsimies'], ['/blogi/1-marraskuinen-aamu?lang=en', 'Back in a moment'],
+        ['/celojums?lang=fi', 'Hetki vain — palaamme pian'], ['/viesu_gramata', 'Mirklīti — drīz atgriezīsimies'], ['/rss', 'Mirklīti']]) {
+      const r = await fetch(KO + polku);
+      const t = await r.text();
+      rec('katko', `tietokantakatko ${polku}: 503 + Retry-After, oma sivu, ei virhetekstiä`, r.status === 503 && r.headers.get('retry-after') === '300' &&
+        t.includes(teksti) && !/SQLSTATE|PDOException|Fatal|Warning/.test(t), `${r.status} ${r.headers.get('retry-after')}`);
+    }
+    const s = await fetch(KO + '/sitemap.xml');
+    const n = ((await s.text()).match(/<loc>/g) || []).length;
+    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 24, `${s.status} ${n}`);
+  } catch (e) {
+    rec('katko', 'katko', false, e.message);
+  } finally { p.kill(); }
+}
+
 (async () => {
   const p = await palvelin();
   const browser = await chromium.launch();
@@ -528,6 +750,7 @@ async function checkRevontulet(browser) {
     console.log('SAAVUTETTAVUUS'); await checkSaavutettavuus(browser);
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
     console.log('VIDZEME JA KARTTA'); await checkSaakaaviot(browser); await checkKarttaSivu(browser); await checkRevontulet(browser);
+    console.log('BLOGI JA VIERASKIRJA'); await checkBlogi(browser); await checkZina(browser); await checkCelojums(browser); await checkRss(); await checkVieraskirja(browser); await checkKatko();
     console.log('PALVELIN'); await checkPalvelin();
   } finally {
     await browser.close();

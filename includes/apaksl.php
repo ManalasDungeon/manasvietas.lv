@@ -1,6 +1,6 @@
 <?php
 /**
- * Alasivujen yhteiset osat (Joga, Prānājāma; myöhemmin muut manalasdungeon.lv:ltä siirretyt sivut).
+ * Alasivujen yhteiset osat (manalasdungeon.lv:ltä siirretyt sivut: Joga, Prānājāma, Vidzeme, kartta, blogi, vieraskirja).
  * Sivut säilyttävät oman ilmeensä; tämä tiedosto antaa niille manāsvietās.lv:n osoitteet, paluulinkin,
  * alatunnisteen ja metatiedot. Tyylit: apaksl.css.
  */
@@ -72,8 +72,11 @@ function takaisin_linkki(string $url, string $teksti, string $muunnelma = 'tumss
     return $nav ? '<nav class="paluu-nav" aria-label="' . h($teksti) . '">' . $a . '</nav>' : $a;
 }
 
-/** Alatunniste: sivun oma sisältö ja tekijänrivi (pieni Saule-merkki, nimi = etusivulinkki, työsivusto). */
-function alatunniste(string $lang, string $muunnelma = 'tumss', string $luokka = '', string $sisalto = ''): string
+/**
+ * Alatunniste: sivun oma sisältö ja tekijänrivi (pieni Saule-merkki, nimi = etusivulinkki, työsivusto).
+ * @param list<array{0: string, 1: string}> $lisa tekijänrivin loppuun lisälinkit [osoite, teksti], esim. RSS
+ */
+function alatunniste(string $lang, string $muunnelma = 'tumss', string $luokka = '', string $sisalto = '', array $lisa = []): string
 {
     require_once __DIR__ . '/zimes.php';
     $vuosi = (int) date('Y');
@@ -81,6 +84,9 @@ function alatunniste(string $lang, string $muunnelma = 'tumss', string $luokka =
     $rivi = zime_svg('saule', 'mvf__z') . '&copy; 2026' . ($vuosi > 2026 ? '–' . $vuosi : '')
           . ' Marko Nakari · <a href="' . h(lapa_url('', $lang)) . '">' . h(SITE_NAME) . '</a>'
           . ' · ' . h($tyo) . ': <a href="' . h(md_url('', $lang)) . '">manalasdungeon.lv</a>';
+    foreach ($lisa as [$u, $t]) {
+        $rivi .= ' · <a href="' . h($u) . '">' . h($t) . '</a>';
+    }
     return '<footer class="mvf mvf--tumss' . ($luokka !== '' ? ' ' . h($luokka) : '') . '">'
          . $sisalto . '<p class="mvf__copy">' . $rivi . '</p></footer>';
 }
