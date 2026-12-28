@@ -16,6 +16,7 @@ const ORIGIN = process.env.ORIGIN || `http://127.0.0.1:${PORTTI}`;
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const KIELET = ['lv', 'en', 'fi'];
+const CFG = { viewports: { tietokone: { width: 1366, height: 900 }, puhelin: { width: 390, height: 844 } } };
 const OSIOT = ['vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'zinas', 'viesi'];
 
 const tulokset = [];
@@ -26,9 +27,38 @@ function rec(ryhma, nimi, ok, tieto = '') {
 }
 const url = (polku, lang) => ORIGIN + polku + (lang && lang !== 'lv' ? (polku.includes('?') ? '&' : '?') + 'lang=' + lang : '');
 
+/* manalasdungeon.lv:n säädata (vitrupe/data) ja Vitrupen kielitiedostot testikopiona: tests/fixtures/md → tilapäiskansio,
+   johon lisätään tuntisarjat nykyhetken ympärille (kaaviot ja kartan aikaliukuri). Sivut lukevat sen MV_MD_JUURI-muuttujasta. */
+const MD_JUURI = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mv-md-'));
+fs.cpSync(path.join(__dirname, 'fixtures', 'md'), MD_JUURI, { recursive: true });
+function tuntisarjat(site) {
+  const kansio = path.join(site, 'vitrupe', 'data');
+  const laiks = path.join(kansio, 'laiks.json'), vidz = path.join(kansio, 'vidzeme.json');
+  if (!fs.existsSync(laiks) || !fs.existsSync(vidz)) return;
+  const riika = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+  const alku = Date.now() - 24 * 3600e3;
+  const ajat = [...Array(49)].map((_, i) => riika.format(new Date(alku + i * 3600e3)).replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}).*$/, '$1 $2:00'));
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const saa = (siirto) => ({ time: ajat, temp: ajat.map((_, i) => r1(-2 + siirto + 4 * Math.sin(i / 7.6))),
+    wind: ajat.map((_, i) => r1(2 + (i % 9) * 1.4)), dir: ajat.map((_, i) => (180 + i * 5) % 360),
+    code: ajat.map((_, i) => [0, 2, 3, 61, 71, 45][Math.floor((i + siirto * 3) / 8) % 6]) });
+  const l = JSON.parse(fs.readFileSync(laiks, 'utf8'));
+  l.hourly = saa(0);
+  l.sea_hourly = { time: ajat, level: ajat.map((_, i) => Math.round(18 * Math.sin(i / 6.2))), waves: ajat.map((_, i) => r1(0.4 + 0.3 * Math.sin(i / 5))) };
+  fs.writeFileSync(laiks, JSON.stringify(l));
+  const v = JSON.parse(fs.readFileSync(vidz, 'utf8'));
+  (v.towns || []).forEach((t, j) => { t.hourly = saa(j); });
+  (v.rivers || []).forEach((r, j) => {            // käyrä päättyy aseman nykyiseen lukemaan
+    const k = (i) => 6 * Math.sin(i / 9 + j);
+    r.series = ajat.map((a, i) => [a, Math.round((r.level || 90) + k(i) - k(48))]);
+  });
+  fs.writeFileSync(vidz, JSON.stringify(v));
+}
+tuntisarjat(MD_JUURI);
+
 async function palvelin() {
   if (process.env.ORIGIN) return null;
-  const p = spawn('php', ['-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore' });
+  const p = spawn('php', ['-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore', env: { ...process.env, MV_MD_JUURI: MD_JUURI } });
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(ORIGIN + '/'); if (r.ok) return p; } catch (e) { /* ei vielä */ }
     await new Promise((r) => setTimeout(r, 100));
@@ -134,7 +164,7 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/joga', '/pranajama', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
         await page.evaluate(AXE);
         const res = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] }));
@@ -144,7 +174,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/joga', '/pranajama']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -164,20 +194,21 @@ async function checkPalvelin() {
     rec('palvelin', '404: tuntematon osoite antaa 404:n ja oman sivun', e.status === 404 && eT.includes('Šī vieta nav kartē'), String(e.status));
     const s = await fetch(url('/sitemap.xml')); const sT = await s.text();
     const locs = [...sT.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const odotetut = ['', 'joga', 'pranajama'].flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
-    rec('palvelin', 'sivukartta: etusivu, joga ja prānājāma kolmella kielellä hreflang-linkein', s.status === 200 &&
-      locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === 27, locs.join());
+    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama'].flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
+    rec('palvelin', 'sivukartta: kaikki sivut kolmella kielellä hreflang-linkein', s.status === 200 &&
+      locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === odotetut.length * 3, locs.join());
     const i = await fetch(url('/includes/osiot.php'));
     rec('palvelin', 'includes/ ei ole suoraan luettavissa', i.status === 403, String(i.status));
     const r = await fetch(url('/'));
     const csp = r.headers.get('content-security-policy') || '';
-    rec('palvelin', "CSP: default-src 'self', ei unsafe-inline", csp.includes("default-src 'self'") && !csp.includes('unsafe'), csp);
+    rec('palvelin', "CSP: default-src 'self', skriptit ja tyylitiedostot vain omasta osoitteesta (unsafe-inline vain style-attribuuteille)",
+      csp.includes("default-src 'self'") && csp.includes("script-src 'self';") && csp.includes("style-src 'self';") && csp.replace("style-src-attr 'unsafe-inline'", '').indexOf('unsafe') === -1, csp);
   } catch (e) {
     rec('palvelin', 'palvelin', false, e.message);
   }
 }
 
-/* ---------- Joga ja Prānājāma (siirretty manalasdungeon.lv:ltä 28.12.2026, oma ilme säilyy) ---------- */
+/* ---------- Alasivut (siirretty manalasdungeon.lv:ltä, oma ilme säilyy): Joga ja Prānājāma 28.12., Vidzeme ja kartta 28.12. ---------- */
 async function checkJoga(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -185,7 +216,8 @@ async function checkJoga(browser) {
   page.on('pageerror', (e) => virheet.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') virheet.push(m.text()); });
   try {
-    for (const [polku, h1] of [['/joga', { lv: 'Joga', en: 'Yoga', fi: 'Jooga' }], ['/pranajama', { lv: 'Prānājāma', en: 'Pranayama', fi: 'Pranayama' }]]) {
+    for (const [polku, h1] of [['/joga', { lv: 'Joga', en: 'Yoga', fi: 'Jooga' }], ['/pranajama', { lv: 'Prānājāma', en: 'Pranayama', fi: 'Pranayama' }],
+        ['/vidzeme', { lv: 'Piedzīvo Vidzemi', en: 'Experience Vidzeme', fi: 'Koe Vidzeme' }], ['/karte', { lv: 'Vidzeme dzīvajā kartē', en: 'Vidzeme on a living map', fi: 'Vidzeme elävällä kartalla' }]]) {
       for (const lang of KIELET) {
         const v = await page.goto(url(polku, lang), { waitUntil: 'load' });
         const r = await page.evaluate(() => ({
@@ -197,20 +229,27 @@ async function checkJoga(browser) {
           kieli: document.querySelector('.kv a[aria-current]')?.textContent,
           ala: [...document.querySelectorAll('.mvf__copy a')].map((a) => a.href),
           ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'][1].itemListElement.map((i) => i.name); } catch (e) { return null; } })(),
-          vanhat: [...document.querySelectorAll('a[href*="manalasdungeon.lv"]')].map((a) => a.getAttribute('href')).filter((h) => !/^https:\/\/manalasdungeon\.lv\/(\?lang=(en|fi))?$/.test(h)),
+          vanhat: [...document.querySelectorAll('a[href*="manalasdungeon.lv"]')].map((a) => a.getAttribute('href'))
+            /* sallitut: alatunnisteen linkki ammattisivustolle ja Vitrupe, joka siirtyy vasta myöhemmin */
+            .filter((h) => !/^https:\/\/manalasdungeon\.lv\/(\?lang=(en|fi))?$/.test(h) && !/^https:\/\/manalasdungeon\.lv\/vitrupe\//.test(h)),
         }));
         const kanoninen = 'https://xn--mansviets-7bbf.lv' + polku + (lang === 'lv' ? '' : '?lang=' + lang);
-        const paluu = polku === '/joga' ? 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang) : kanoninen.replace('pranajama', 'joga');
-        rec('jooga', `${polku} · ${lang}: 200, otsikko, canonical ja hreflang uudessa osoitteessa, paluu ${polku === '/joga' ? 'etusivulle' : 'joogasivulle'}, alatunniste, murupolku`,
+        const paluu = polku === '/pranajama' ? kanoninen.replace('pranajama', 'joga') : 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang);
+        rec('alasivut', `${polku} · ${lang}: 200, otsikko, canonical ja hreflang uudessa osoitteessa, paluu ${polku === '/pranajama' ? 'joogasivulle' : 'etusivulle'}, alatunniste, murupolku`,
           v.status() === 200 && r.h1 === h1[lang] && r.title.endsWith('— Manās vietās') && r.canonical === kanoninen && r.hreflang === 4 &&
           r.paluu === paluu && r.kieli === lang.toUpperCase() && r.ala.length === 2 && r.ala[1].startsWith('https://manalasdungeon.lv/') &&
           Array.isArray(r.ld) && r.ld[0] === 'Manās vietās' && r.vanhat.length === 0, JSON.stringify(r));
+        if (lang === 'lv') {
+          const kuva = await page.$eval('meta[property="og:image"]', (m) => m.content).catch(() => '');
+          const tiedosto = kuva.replace('https://raw.githubusercontent.com/ManalasDungeon/manasvietas.lv/main/', '');
+          rec('alasivut', `${polku}: jakokuva (og:image) on repossa`, kuva !== tiedosto && fs.existsSync(path.join(JUURI, tiedosto)), kuva);
+        }
       }
     }
     await page.goto(url('/joga'), { waitUntil: 'load' });
     const pj = await page.evaluate(() => [...document.querySelectorAll('a[href*="pranajama"]')].map((a) => a.href));
     rec('jooga', 'joga: linkit Prānājāmaan vievät saman sivuston sivulle', pj.length >= 2 && pj.every((h) => h === 'https://xn--mansviets-7bbf.lv/pranajama'), pj.join());
-    rec('jooga', 'joga ja prānājāma: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
+    rec('alasivut', 'joga, prānājāma, vidzeme ja karte: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('jooga', 'joga', false, e.message.split('\n')[0]);
   } finally { await ctx.close(); }
@@ -342,6 +381,143 @@ async function checkPranajamaAani(browser) {
   } finally { await ctx.close(); }
 }
 
+/* ---------- Vidzeme ja kartta (siirretty manalasdungeon.lv:ltä, testit sieltä) ---------- */
+async function checkSaakaaviot(browser) {
+  for (const [vpName, vp] of Object.entries(CFG.viewports)) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/vidzeme?lang=fi', { waitUntil: 'load' });
+      const tabs = page.locator('.vz-charts .sk-tabs__tab');
+      const nakyvat = async () => page.locator('.vz-charts .sk-tabs__panel:not([hidden])').count();
+      rec('sääkaaviot', `${vpName}: Vidzeme — neljä kaupunkia välilehdillä, yksi kaavio kerrallaan`,
+          await tabs.count() === 4 && await nakyvat() === 1 && await page.locator('.vz-charts .sk[data-sk]').count() === 4, `välilehtiä ${await tabs.count()}`);
+      await tabs.nth(2).click();
+      rec('sääkaaviot', `${vpName}: välilehti vaihtaa kaupungin (Cēsis)`, await nakyvat() === 1
+          && await page.locator('#vz-panel-cesis').isVisible() && await tabs.nth(2).getAttribute('aria-selected') === 'true', '');
+      const fig = page.locator('#vz-panel-cesis .sk');
+      await fig.scrollIntoViewIfNeeded();
+      const nyt = page.locator('#vz-panel-cesis .sk-now');
+      const nb = await nyt.boundingBox(), fb = await fig.boundingBox();
+      rec('sääkaaviot', `${vpName}: nyt-viiva näkyy kaavion alueella (kapealla näytöllä vieritetty nykyhetkeen)`,
+          !!nb && nb.x >= fb.x && nb.x <= fb.x + fb.width, nb ? `${Math.round(nb.x)} / ${Math.round(fb.x)}–${Math.round(fb.x + fb.width)}` : '');
+      const viiva = await page.locator('#vz-panel-cesis .sk-line').first().boundingBox();
+      await page.mouse.click(nb.x + 30, viiva.y + viiva.height / 2);
+      const vihje = page.locator('#vz-panel-cesis .sk-tip');
+      const teksti = await vihje.innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: napautus näyttää tunnin lukeman (lämpötila ja tuuli suuntineen)`,
+          await vihje.isVisible() && /Lämpötila\s+[−\d]/.test(teksti) && /m\/s\s+(P|KO|I|KA|E|LO|L|LU)\b/.test(teksti), teksti.replace(/\s+/g, ' '));
+      await fig.locator('.sk-scroll').focus();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('ArrowRight');
+      const ennen = await vihje.innerText().catch(() => '');
+      await page.keyboard.press('ArrowRight');
+      const jalkeen = await vihje.innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: nuolinäppäimet liikkuvat tunti kerrallaan`, await vihje.isVisible() && ennen !== jalkeen && /\d{2}:00/.test(jalkeen), `${ennen.split('\n')[0]} → ${jalkeen.split('\n')[0]}`);
+      rec('sääkaaviot', `${vpName}: jokien 48 h käyrät`, await page.locator('.vz-river .sk-river').count() === 3, '');
+      const taivasV = await page.locator('.vz-weather .taivas .taivas__teksti').innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: Vidzemen taivas (Cēsis: vuorokaudenaika ja sää)`, /^Cēsis nyt: (yö|aamuhämärä|päivä|iltahämärä) · /.test(taivasV), taivasV);
+
+    } catch (e) {
+      rec('sääkaaviot', `${vpName}: sääkaaviot`, false, e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
+async function checkKarttaSivu(browser) {
+  const vps = Object.entries(CFG.viewports);
+  const ctx = await browser.newContext({ viewport: vps[0][1] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/karte', { waitUntil: 'load' });
+    const alku = await page.evaluate(() => ({
+      saa: document.querySelectorAll('.kt-p--saa').length, meri: !!document.querySelector('[data-p="meri"]'),
+      joet: document.querySelectorAll('.kt-p--joki').length, liukuri: !document.querySelector('#kt-liukuri').disabled,
+      arvo: document.querySelector('.kt-aika__arvo').textContent }));
+    rec('kartta', 'viisi sääpistettä, meri ja joet kartalla; liukuri käytössä nykyhetkessä', alku.saa === 5 && alku.meri && alku.joet === 3 && alku.liukuri && /^Tagad/.test(alku.arvo), JSON.stringify(alku));
+    const lue = () => page.evaluate(() => ({ t: document.querySelector('[data-pt="cesis"] [data-arvo="temp"]').textContent,
+      arvo: document.querySelector('.kt-aika__arvo').textContent, tuuli: document.querySelector('[data-p="cesis"] .kt-tuuli').style.transform }));
+    const ennen = await lue();
+    await page.$eval('#kt-liukuri', (e) => { e.value = '9'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    const jalkeen = await lue();
+    rec('kartta', 'liukuri +9 h: aika, lämpötila ja tuulinuoli päivittyvät', /^\+9 h/.test(jalkeen.arvo) && (jalkeen.t !== ennen.t || jalkeen.tuuli !== ennen.tuuli), `${ennen.t} → ${jalkeen.t}, ${jalkeen.arvo}`);
+    await page.click('[data-p="cesis"]');
+    const kortti = await page.evaluate(() => { const k = document.getElementById('kt-kortti'); return { auki: !k.hidden, otsikko: k.querySelector('h3')?.textContent, linkki: k.querySelector('.kt-kortti__linkki')?.getAttribute('href'), kayra: !!k.querySelector('.kt-kortti__kayra'), aika: k.querySelector('.kt-kortti__aika')?.textContent }; });
+    rec('kartta', 'pisteen klikkaus avaa kortin (valittu tunti, käyrä, linkki Vidzeme-sivulle)', kortti.auki && kortti.otsikko === 'Cēsis' && /\/vidzeme/.test(kortti.linkki || '') && kortti.kayra && /^\+9 h/.test(kortti.aika || ''), JSON.stringify(kortti));
+    await page.keyboard.press('Escape');
+    const kiinni = await page.evaluate(() => ({ piilossa: document.getElementById('kt-kortti').hidden, fokus: document.activeElement?.getAttribute('data-p') }));
+    rec('kartta', 'Escape sulkee kortin ja palauttaa fokuksen pisteeseen', kiinni.piilossa && kiinni.fokus === 'cesis', JSON.stringify(kiinni));
+    await page.focus('[data-p="vitrupe"]');
+    await page.keyboard.press('Enter');
+    const vk = await page.evaluate(() => ({ o: document.querySelector('#kt-kortti h3')?.textContent, l: document.querySelector('#kt-kortti .kt-kortti__linkki')?.getAttribute('href'), e: document.querySelector('[data-p="vitrupe"]').getAttribute('aria-expanded') }));
+    rec('kartta', 'näppäimistö: Enter avaa Vitrupen kortin (linkki Vitrupen sääosioon)', vk.o === 'Vitrupe' && /\/vitrupe\/#laiks$/.test(vk.l || '') && vk.e === 'true', JSON.stringify(vk));
+    await page.click('.kt-taso[data-taso="udens"]');
+    const taso = await page.evaluate(() => ({ p: document.querySelector('.kt-taso[data-taso="udens"]').getAttribute('aria-pressed'), n: getComputedStyle(document.querySelector('[data-p="meri"]')).visibility }));
+    rec('kartta', 'tasonappi piilottaa meren ja joet', taso.p === 'false' && taso.n === 'hidden', JSON.stringify(taso));
+    await page.click('.kt-taso[data-taso="udens"]');
+    await page.$eval('#kt-liukuri', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.click('.kt-aika__toista');
+    await page.waitForTimeout(1500);
+    const toisto = await page.evaluate(() => ({ p: document.querySelector('.kt-aika__toista').getAttribute('aria-pressed'), v: +document.querySelector('#kt-liukuri').value }));
+    await page.click('.kt-aika__toista');
+    rec('kartta', 'toisto etenee tunti kerrallaan ja pysähtyy napista', toisto.p === 'true' && toisto.v >= 1 && (await page.$eval('.kt-aika__toista', (b) => b.getAttribute('aria-pressed'))) === 'false', JSON.stringify(toisto));
+    await page.keyboard.press('Escape');
+    await page.click('[data-p="v-turaida"]');
+    const vieta = await page.evaluate(() => { const k = document.getElementById('kt-kortti'); const a = [...k.querySelectorAll('a')];
+      return { o: k.querySelector('h3')?.textContent, ulk: a.some((x) => new URL(x.href).hostname === 'www.turaida-muzejs.lv' && x.target === '_blank' && /noopener/.test(x.rel)), saa: /Cēsis|Limbaži/.test(k.textContent) }; });
+    rec('kartta', 'nähtävyyden kortti: virallinen sivu uuteen välilehteen ja lähimmän paikan sää', vieta.o === 'Turaidas muzejrezervāts' && vieta.ulk && vieta.saa, JSON.stringify(vieta));
+    await page.click('[data-p="kuvat"]');
+    await page.waitForFunction(() => [...document.querySelectorAll('#kt-kortti img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+    const kuvat = await page.evaluate(() => [...document.querySelectorAll('#kt-kortti img')].map((i) => ({ w: i.naturalWidth, alt: i.alt })));
+    rec('kartta', 'Vitrupen kuvat: kuusi kuvaa kuvateksteineen ladataan vasta kortissa', kuvat.length === 6 && kuvat.every((k) => k.w === 240 && k.alt.length > 3), JSON.stringify(kuvat.slice(0, 2)));
+    const johdot = await page.$$eval('.kt-johto', (l) => l.length);
+    rec('kartta', 'siirretyt merkit yhdistetty oikeaan paikkaansa johtoviivalla', johdot >= 3, `${johdot} viivaa`);
+    if (vps.length > 1) {
+      const mob = await browser.newContext({ viewport: vps[vps.length - 1][1], isMobile: true, hasTouch: true });
+      const mp = await mob.newPage();
+      mp.on('pageerror', (e) => virheet.push(e.message));
+      await mp.goto(ORIGIN + '/karte?lang=fi', { waitUntil: 'load' });
+      await mp.tap('[data-p="valmiera"]');
+      const m = await mp.evaluate(() => { const k = document.getElementById('kt-kortti'), s = document.querySelector('.kt-svg');
+        return { vb: s.getAttribute('viewBox'), staattinen: getComputedStyle(k).position, alla: k.getBoundingClientRect().top >= s.getBoundingClientRect().bottom - 1,
+                 yli: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+      rec('kartta', 'puhelin: kartta rajattu pisteiden alueelle, kortti kartan alla, ei vaakavieritystä', m.vb === '20 110 700 670' && m.staattinen === 'relative' && m.alla && m.yli <= 0, JSON.stringify(m));
+      await mob.close();
+    }
+    rec('kartta', 'karttasivu ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('kartta', 'karttasivu', false, e.message.split('\n').filter(l => /intercepts|stable|waiting for locator/.test(l)).slice(0,4).join(' | '));
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function checkRevontulet(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/vidzeme?revontulet', { waitUntil: 'load' });
+    rec('revontulet', 'Vidzemen (Cēsis) taivaalla revontulet esikatselussa', !!(await page.$('.taivas .taivas__revontulet--3')), '');
+    await page.goto(ORIGIN + '/vidzeme', { waitUntil: 'load' });
+    rec('revontulet', 'ilman esikatselua ja ilman Kp-dataa ei revontulia', !(await page.$('.taivas__revontulet')), '');
+    await page.goto(ORIGIN + '/karte?revontulet=2', { waitUntil: 'load' });
+    const k1 = await page.$eval('.kt-revontulet', (e) => getComputedStyle(e).opacity).catch(() => null);
+    await page.$eval('#kt-liukuri', (e) => { e.value = '5'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(900);
+    const k2 = await page.$eval('.kt-revontulet', (e) => getComputedStyle(e).opacity).catch(() => null);
+    rec('revontulet', 'kartalla revontulet nykyhetkellä, liukurilla muuhun tuntiin ne häipyvät', k1 !== null && +k1 > 0.3 && k2 !== null && +k2 < 0.05, `${k1} → ${k2}`);
+    rec('revontulet', 'revontulet ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('revontulet', 'revontulet', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
 (async () => {
   const p = await palvelin();
   const browser = await chromium.launch();
@@ -351,6 +527,7 @@ async function checkPranajamaAani(browser) {
     console.log('KARTTA'); await checkKartta(browser); await checkKarttaKoot(browser);
     console.log('SAAVUTETTAVUUS'); await checkSaavutettavuus(browser);
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
+    console.log('VIDZEME JA KARTTA'); await checkSaakaaviot(browser); await checkKarttaSivu(browser); await checkRevontulet(browser);
     console.log('PALVELIN'); await checkPalvelin();
   } finally {
     await browser.close();
@@ -358,5 +535,6 @@ async function checkPranajamaAani(browser) {
   }
   const ok = tulokset.filter((t) => t.ok).length;
   console.log(`\n${ok}/${tulokset.length} läpi · ${Math.round((Date.now() - alku) / 1000)} s`);
+  fs.rmSync(MD_JUURI, { recursive: true, force: true });
   process.exit(ok === tulokset.length && tulokset.length > 0 ? 0 : 1);
 })();

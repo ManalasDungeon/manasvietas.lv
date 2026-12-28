@@ -9,8 +9,35 @@ require_once __DIR__ . '/bootstrap.php';
 /** Raakatiedostot GitHubista jakokuviksi (LinkedIn hakee kuvat luotettavimmin sieltä). */
 const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manasvietas.lv/main/';
 
-/** Sivun osoite (sama kuin lapa_url; nimi säilytetty siirrettyjen sivujen koodia varten). */
-function page_url(string $sivu, string $lang): string { return lapa_url($sivu, $lang); }
+/**
+ * Sivun osoite kävijän kielellä: tämän sivuston sivu, jos se on täällä (sivu.php), muuten manalasdungeon.lv:n sivu.
+ * Nimi säilytetty siirrettyjen sivujen koodia varten.
+ */
+function page_url(string $sivu, string $lang): string
+{
+    $sivu = (string) preg_replace('/\.php$/', '', $sivu);
+    return ($sivu === '' || is_file(SITE_ROOT . '/' . $sivu . '.php')) ? lapa_url($sivu, $lang) : md_url($sivu, $lang);
+}
+
+/**
+ * manalasdungeon.lv:n verkkojuuri samalla palvelintilillä: säädata (vitrupe/data/*.json, scripts/laika_dati.py)
+ * ja Vitrupen kielitiedostot luetaan sieltä. Testeissä MV_MD_JUURI tai tests/fixtures/md.
+ */
+function md_juuri(): string
+{
+    $env = getenv('MV_MD_JUURI');
+    if (is_string($env) && $env !== '') { return rtrim($env, '/'); }
+    return is_dir('/home3/manalasd/public_html') ? '/home3/manalasd/public_html' : SITE_ROOT . '/tests/fixtures/md';
+}
+
+/** Jakokuvan metatiedot (kuva repossa → GitHubin kautta). */
+function jakokuva_tagit(string $polku, string $alt, int $w = 1200, int $h = 630): string
+{
+    $u = h(jakokuva_ulkoinen($polku));
+    return '<meta property="og:image" content="' . $u . '">' . "\n    "
+         . '<meta property="og:image:width" content="' . $w . '">' . "\n    " . '<meta property="og:image:height" content="' . $h . '">' . "\n    "
+         . '<meta property="og:image:alt" content="' . h($alt) . '">' . "\n    " . '<meta name="twitter:card" content="summary_large_image">';
+}
 
 /** Jakokuva: GitHubin kautta, jos tiedosto on repossa, muuten sivuston omasta osoitteesta. */
 function jakokuva_ulkoinen(string $polku): string
