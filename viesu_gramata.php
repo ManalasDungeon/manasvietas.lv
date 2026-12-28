@@ -33,7 +33,7 @@ $lang    = site_lang();
 $fromVitrupe = ($_GET['no'] ?? '') === 'vitrupe';
 $langQ       = $lang === $default ? '' : 'lang=' . $lang;
 $homeUrl     = lapa_url('', $lang);
-$vitrupeUrl  = MD_URL . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');   // Vitrupe on vielä manalasdungeon.lv:llä
+$vitrupeUrl  = SITE_URL . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 
 /* ---- Käännökset ---- */
 $TT = [

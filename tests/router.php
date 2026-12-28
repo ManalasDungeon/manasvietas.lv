@@ -24,6 +24,19 @@ if (preg_match('#^/blogi_kuvat/([A-Za-z0-9_\-.]+)$#', $polku, $m) && !str_contai
         return true;
     }
 }
+/* vitrupe/.htaccess: kieliprefiksit /vitrupe/en/ ja /vitrupe/fi/ */
+if (preg_match('#^/vitrupe/(en|fi)/(images|css|js|audio)/(.+)$#', $polku, $m) && !str_contains($m[3], '..')) {   // resurssit oikeisiin kansioihin
+    $f = $juuri . '/vitrupe/' . $m[2] . '/' . $m[3];
+    if (!is_file($f)) { http_response_code(404); return true; }
+    $tyypit = ['css' => 'text/css', 'js' => 'application/javascript', 'webp' => 'image/webp', 'jpg' => 'image/jpeg',
+               'png' => 'image/png', 'svg' => 'image/svg+xml', 'mp3' => 'audio/mpeg', 'ogg' => 'audio/ogg'];
+    header('Content-Type: ' . ($tyypit[strtolower(pathinfo($f, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
+    readfile($f);
+    return true;
+}
+if (preg_match('#^/vitrupe/(en|fi)/?$#', $polku, $m)) { $_GET['lang'] = $m[1]; require $juuri . '/vitrupe/index.php'; return true; }
+if (preg_match('#^/vitrupe/(en|fi)/([A-Za-z0-9_-]+\.php)$#', $polku, $m)) { $_GET['lang'] = $m[1]; require $juuri . '/vitrupe/' . $m[2]; return true; }
+if ($polku === '/vitrupe/' || $polku === '/vitrupe') { require $juuri . '/vitrupe/index.php'; return true; }
 $tiedosto = $juuri . $polku;
 if (is_file($tiedosto)) {
     if (str_ends_with($polku, '.php')) { require $tiedosto; return true; }

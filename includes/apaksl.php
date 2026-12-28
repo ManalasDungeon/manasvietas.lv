@@ -19,16 +19,7 @@ function page_url(string $sivu, string $lang): string
     return ($sivu === '' || is_file(SITE_ROOT . '/' . $sivu . '.php')) ? lapa_url($sivu, $lang) : md_url($sivu, $lang);
 }
 
-/**
- * manalasdungeon.lv:n verkkojuuri samalla palvelintilillä: säädata (vitrupe/data/*.json, scripts/laika_dati.py)
- * ja Vitrupen kielitiedostot luetaan sieltä. Testeissä MV_MD_JUURI tai tests/fixtures/md.
- */
-function md_juuri(): string
-{
-    $env = getenv('MV_MD_JUURI');
-    if (is_string($env) && $env !== '') { return rtrim($env, '/'); }
-    return is_dir('/home3/manalasd/public_html') ? '/home3/manalasd/public_html' : SITE_ROOT . '/tests/fixtures/md';
-}
+require_once __DIR__ . '/md_juuri.php';   // md_juuri(): manalasdungeon.lv:n verkkojuuri (säädata, tietokanta-asetukset)
 
 /** Jakokuvan metatiedot (kuva repossa → GitHubin kautta). */
 function jakokuva_tagit(string $polku, string $alt, int $w = 1200, int $h = 630): string

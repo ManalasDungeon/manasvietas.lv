@@ -27,7 +27,7 @@ function rec(ryhma, nimi, ok, tieto = '') {
 }
 const url = (polku, lang) => ORIGIN + polku + (lang && lang !== 'lv' ? (polku.includes('?') ? '&' : '?') + 'lang=' + lang : '');
 
-/* manalasdungeon.lv:n säädata (vitrupe/data) ja Vitrupen kielitiedostot testikopiona: tests/fixtures/md → tilapäiskansio,
+/* manalasdungeon.lv:n säädata (vitrupe/data) testikopiona: tests/fixtures/md → tilapäiskansio,
    johon lisätään tuntisarjat nykyhetken ympärille (kaaviot ja kartan aikaliukuri). Sivut lukevat sen MV_MD_JUURI-muuttujasta. */
 const MD_JUURI = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mv-md-'));
 fs.cpSync(path.join(__dirname, 'fixtures', 'md'), MD_JUURI, { recursive: true });
@@ -105,8 +105,10 @@ async function checkEtusivu(browser) {
         zimes: document.querySelectorAll('.ryhma a .ryhma__z').length,
         nastat: document.querySelectorAll('.pin').length,
       }));
-      const okLinkit = r.linkit.every((h) => /^https:\/\/(manalasdungeon\.lv|xn--mansviets-7bbf\.lv)\//.test(h)) &&
-        (lang === 'lv' ? r.linkit.every((h) => !h.includes('lang=')) : r.linkit.every((h) => h.includes('lang=' + lang)));
+      /* kaikki osiot omalla sivustolla (vaiheet 1–4 siirretty); Vitrupen kieliversiot polkuna /vitrupe/en/ */
+      const kieliOk = (h) => (h.includes('/vitrupe/') ? h === 'https://xn--mansviets-7bbf.lv/vitrupe/' + (lang === 'lv' ? '' : lang + '/')
+        : (lang === 'lv' ? !h.includes('lang=') : h.includes('lang=' + lang)));
+      const okLinkit = r.linkit.every((h) => h.startsWith('https://xn--mansviets-7bbf.lv/') && kieliOk(h));
       rec('etusivu', `etusivu · ${lang}: 200, h1, kahdeksan osiota merkkeineen, linkit kielen mukaan, kahdeksan nastaa`,
         vastaus.status() === 200 && r.lang === lang && r.h1 === 'Manās vietās' && r.osiot.join() === OSIOT.join() &&
         r.zimes === 8 && r.nastat === 8 && okLinkit && r.nykyinen === lang.toUpperCase(), JSON.stringify(r));
@@ -180,7 +182,7 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
         /* kertaluonteiset tuloanimaatiot (esim. vieraskirjan kortit) loppuun ennen kontrastimittausta, enintään 3 s */
         await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
@@ -193,7 +195,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -252,8 +254,8 @@ async function checkJoga(browser) {
           ala: [...document.querySelectorAll('.mvf__copy a')].map((a) => a.href),
           ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'][1].itemListElement.map((i) => i.name); } catch (e) { return null; } })(),
           vanhat: [...document.querySelectorAll('a[href*="manalasdungeon.lv"]')].map((a) => a.getAttribute('href'))
-            /* sallitut: alatunnisteen linkki ammattisivustolle ja Vitrupe, joka siirtyy vasta myöhemmin */
-            .filter((h) => !/^https:\/\/manalasdungeon\.lv\/(\?lang=(en|fi))?$/.test(h) && !/^https:\/\/manalasdungeon\.lv\/vitrupe\//.test(h)),
+            /* sallittu: alatunnisteen linkki ammattisivustolle */
+            .filter((h) => !/^https:\/\/manalasdungeon\.lv\/(\?lang=(en|fi))?$/.test(h)),
         }));
         const kanoninen = 'https://xn--mansviets-7bbf.lv' + polku + (lang === 'lv' ? '' : '?lang=' + lang);
         const paluu = polku === '/pranajama' ? kanoninen.replace('pranajama', 'joga') : 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang);
@@ -717,6 +719,142 @@ async function checkVieraskirja(browser) {
   }
 }
 
+/* ---------- Vitrupe (siirretty manalasdungeon.lv:ltä 28.12.2026; oma ilme, omat kieliosoitteet /vitrupe/en/) ---------- */
+const VS = MV + 'vitrupe/';
+const vUrl = (sivu, lang) => VS + (lang === 'lv' ? '' : lang + '/') + sivu;
+async function checkVitrupeSivut(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(page.url() + ': ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/google\.com|ERR_TUNNEL|ERR_PROXY|ERR_CONNECTION/.test(m.text() + (m.location()?.url || ''))) virheet.push(page.url() + ': ' + m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(ORIGIN)) virheet.push(r.status() + ' ' + r.url()); });
+  try {
+    for (const sivu of ['', 'kuvat.php', 'kuvat2.php', 'kuvat3.php']) {
+      for (const lang of KIELET) {
+        const polku = '/vitrupe/' + (lang === 'lv' ? '' : lang + '/') + sivu;
+        const v = await page.goto(ORIGIN + polku, { waitUntil: 'load' });
+        const r = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          canonical: document.querySelector('link[rel=canonical]')?.href,
+          hreflang: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => l.hreflang + '=' + l.href),
+          og: document.querySelector('meta[property="og:image"]')?.content,
+          nimi: document.querySelector('meta[property="og:site_name"]')?.content,
+          ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).image; } catch (e) { return null; } })(),
+          vanhat: [...document.querySelectorAll('a[href*="manalasdungeon.lv"]')].map((a) => a.getAttribute('href'))
+            .filter((h) => !/^https:\/\/manalasdungeon\.lv(\/\?lang=(en|fi))?$/.test(h) && !/^https:\/\/manalasdungeon\.lv\/privatums/.test(h)),
+          kuvat: [...document.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute('loading') !== 'lazy').map((i) => i.src),
+        }));
+        const ok = v.status() === 200 && r.lang === lang && r.canonical === vUrl(sivu, lang) && r.hreflang.length === 4 &&
+          r.hreflang.includes('x-default=' + vUrl(sivu, 'lv')) && r.og.startsWith(VS + 'images/') && r.nimi === 'Manās vietās' &&
+          Array.isArray(r.ld) && r.ld.every((u) => u.startsWith(VS)) && r.vanhat.length === 0 && r.kuvat.length === 0;
+        rec('vitrupe', `${polku}: 200, kieli, canonical ja hreflang uudessa osoitteessa, jakokuva, ei vanhoja linkkejä, kuvat latautuvat`, ok, JSON.stringify(r));
+      }
+    }
+    const s = await fetch(url('/vitrupe/sitemap.xml'));
+    const st = await s.text();
+    const rb = await (await fetch(url('/robots.txt'))).text();
+    rec('vitrupe', 'Vitrupen sivukartta uusilla osoitteilla ja mainittu robots.txt:ssä', s.status === 200 && !st.includes('manalasdungeon.lv') &&
+      (st.match(/<loc>/g) || []).length === 12 && rb.includes('Sitemap: ' + VS + 'sitemap.xml'), `${s.status}`);
+    const csp = (await fetch(url('/vitrupe/'))).headers.get('content-security-policy') || '';
+    rec('vitrupe', "Vitrupen CSP: skriptit vain omasta osoitteesta, Google Maps -upotus sallittu", csp.includes("script-src 'self';") && csp.includes('frame-src https://www.google.com') && !csp.includes('report-uri'), csp);
+    rec('vitrupe', 'Vitrupe: ei JS-virheitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('vitrupe', 'Vitrupen sivut', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
+/* Valikot (rajattu Bootstrap + oma valikkoskripti), paluu etusivulle, galleria ja sää */
+async function checkVitrupeToiminnot(browser) {
+  const viat = [];
+  for (const [nimi, vp] of [['tietokone', CFG.viewports.tietokone], ['puhelin', CFG.viewports.puhelin]]) {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(url('/vitrupe/'), { waitUntil: 'load' });
+      if (nimi === 'puhelin') {
+        await page.click('.navbar-toggler');
+        await page.waitForFunction(() => document.querySelector('#navMenu')?.classList.contains('show'), null, { timeout: 4000 });
+      }
+      await page.click('#navDrop');
+      const t = await page.evaluate(() => {
+        const m = document.querySelector('[aria-labelledby="navDrop"]');
+        const b = m?.getBoundingClientRect();
+        return { auki: !!m?.classList.contains('show'), nakyy: !!b && b.height > 40 && getComputedStyle(m).display !== 'none' && b.right <= innerWidth + 1, linkit: m ? m.querySelectorAll('a').length : 0 };
+      });
+      if (!t.auki || !t.nakyy || t.linkit < 2) viat.push(nimi + ': ' + JSON.stringify(t));
+      await page.keyboard.press('Escape');
+      const esc = await page.evaluate(() => ({ kiinni: !document.querySelector('.dropdown-menu.show'), fokus: document.activeElement?.id }));
+      if (!esc.kiinni || esc.fokus !== 'navDrop') viat.push(nimi + ' Escape: ' + JSON.stringify(esc));
+    } catch (e) {
+      viat.push(nimi + ': ' + e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
+  rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat, Escape sulkee', viat.length === 0, viat.join(' | '));
+
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  try {
+    const koti = [];
+    for (const [polku, lang] of [['/vitrupe/', 'lv'], ['/vitrupe/en/', 'en'], ['/vitrupe/fi/kuvat.php', 'fi']]) {
+      await page.goto(url(polku), { waitUntil: 'load' });
+      const odotus = MV + (lang === 'lv' ? '' : '?lang=' + lang);
+      const t = await page.evaluate(() => ({
+        sinetti: document.querySelector('a.lv-zimogs')?.href || null, nimi: document.querySelector('a.lv-zimogs .lv-sr')?.textContent.trim() || null,
+        ala: document.querySelector('.lv-footer__md a')?.href || null, alaT: document.querySelector('.lv-footer__md a')?.textContent.trim() || null,
+        valikko: document.querySelector('[aria-labelledby="navDrop"] a')?.href || null,
+        matka: [...document.querySelectorAll('a')].filter((a) => /celojums/.test(a.href)).map((a) => a.href),
+        vieraskirja: document.querySelector('.lv-nav__cta')?.href }));
+      const matka = MV + 'celojums' + (lang === 'lv' ? '' : '?lang=' + lang);
+      const ok = t.ala === odotus && t.alaT === 'Manās vietās' && t.valikko === odotus && (polku.includes('kuvat') ? t.sinetti === null : t.sinetti === odotus && /^Manās vietās — /.test(t.nimi)) &&
+        t.matka.length >= 2 && t.matka.every((h) => h === matka) && t.vieraskirja === MV + 'viesu_gramata?no=vitrupe' + (lang === 'lv' ? '' : '&lang=' + lang);
+      if (!ok) koti.push(polku + ': ' + JSON.stringify(t));
+    }
+    rec('vitrupe', 'Vitrupelta pääsee Manās vietās -etusivulle, matkablogiin ja vieraskirjaan (sinetti, alatunniste, valikko; kieli säilyy)', koti.length === 0, koti.join(' | '));
+    await page.goto(url('/viesu_gramata?no=vitrupe&lang=en'), { waitUntil: 'load' });
+    const takaisin = await page.$$eval('a', (as) => as.map((a) => a.href).filter((h) => h.includes('/vitrupe/')));
+    rec('vitrupe', 'vieraskirjasta (?no=vitrupe) takaisin Vitrupeen uudessa osoitteessa samalla kielellä', takaisin.length > 0 && takaisin.every((h) => h === VS + 'en/'), takaisin.join());
+
+    await page.goto(url('/vitrupe/kuvat.php'), { waitUntil: 'load' });
+    const kuva = page.locator('.gallery__media img').first();
+    await kuva.scrollIntoViewIfNeeded();
+    await kuva.click();
+    await page.waitForTimeout(400);
+    const lb = await page.evaluate(() => { const l = document.getElementById('lightbox'); const i = document.getElementById('lightbox-img');
+      return { auki: !!l && getComputedStyle(l).display !== 'none' && !l.hidden, src: i?.getAttribute('src') || '', ladattu: !!i && i.complete && i.naturalWidth > 0 }; });
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
+    const seuraava = await page.evaluate(() => document.getElementById('lightbox-img')?.getAttribute('src'));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const kiinni = await page.evaluate(() => ({ fokus: document.activeElement?.closest('.gallery__media') !== null }));
+    rec('vitrupe', 'galleria: kuva aukeaa suurena (alkuperäinen), nuolinäppäin vaihtaa, Escape sulkee ja fokus palaa kuvaan',
+      lb.auki && /^images\/[^/]+\.webp$/.test(lb.src) && lb.ladattu && !!seuraava && seuraava !== lb.src && kiinni.fokus, JSON.stringify([lb, seuraava, kiinni]));
+
+    await page.goto(url('/vitrupe/', 'fi'), { waitUntil: 'load' });
+    const taivas = page.locator('.lv-weather .taivas');
+    const tk = await taivas.boundingBox();
+    rec('vitrupe', 'Vitrupen sää: taivas (kiinteä korkeus, teksti) manalasdungeon.lv:n säädatasta',
+      /^Vitrupe nyt: /.test(await taivas.locator('.taivas__teksti').innerText().catch(() => '')) && !!tk && [120, 150].includes(Math.round(tk.height)), tk ? String(Math.round(tk.height)) : '');
+    const meri = page.locator('.lv-charts .sk--meri');
+    rec('vitrupe', 'Vitrupen sää: lämpötila/tuuli- ja merenpinta/aallot-kaaviot', await page.locator('.lv-charts .sk--saa').count() === 1 && await meri.count() === 1, '');
+    await meri.scrollIntoViewIfNeeded();
+    await meri.locator('.sk-scroll').focus();
+    await page.keyboard.press('ArrowLeft');
+    const mt = await meri.locator('.sk-tip').innerText().catch(() => '');
+    rec('vitrupe', 'Vitrupen sää: merenpinnan lukema (cm) ja aallot (m) näppäimistöllä', /Merenpinta\s+[−\d]+ cm/.test(mt) && /Aallot\s+[\d,]+ m/.test(mt), mt.replace(/\s+/g, ' '));
+    await page.goto(url('/vitrupe/'), { waitUntil: 'load' });
+    const vesi = await page.evaluate(() => [...document.querySelectorAll('.lv-weather__small')].map((e) => e.textContent.trim()).find((t) => /Salacgrīva/.test(t)) || null);
+    rec('vitrupe', 'Vitrupen sää: meriveden lämpö kertoo mittausaseman (LVĢMC Salacgrīva)', vesi === 'Ūdens mērījums: Salacgrīva 16:00', String(vesi));
+    rec('vitrupe', 'ilman esikatselua ja ilman Kp-dataa ei revontulia', !(await page.$('.taivas__revontulet')), '');
+    await page.goto(url('/vitrupe/?revontulet=2'), { waitUntil: 'load' });
+    const rv = await page.evaluate(() => { const t = document.querySelector('.taivas'); return t && { yo: t.classList.contains('taivas--yo'), rv: !!t.querySelector('.taivas__revontulet--2'), verhot: t.querySelectorAll('.taivas__revontulet i').length, teksti: t.textContent }; });
+    rec('vitrupe', 'Vitrupen taivas: revontulien esikatselussa yö, kolme verhoa ja maininta tekstissä', !!rv && rv.yo && rv.rv && rv.verhot === 3 && /ziemeļblāzma/.test(rv.teksti), JSON.stringify(rv));
+  } catch (e) {
+    rec('vitrupe', 'Vitrupen toiminnot', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
 /* Tietokantakatko: toinen testipalvelin, jonka tietokantayhteys ei voi onnistua (portti 1) → 503-sivu, sivukartta silti */
 async function checkKatko() {
   if (process.env.ORIGIN) return;
@@ -750,6 +888,7 @@ async function checkKatko() {
     console.log('SAAVUTETTAVUUS'); await checkSaavutettavuus(browser);
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
     console.log('VIDZEME JA KARTTA'); await checkSaakaaviot(browser); await checkKarttaSivu(browser); await checkRevontulet(browser);
+    console.log('VITRUPE'); await checkVitrupeSivut(browser); await checkVitrupeToiminnot(browser);
     console.log('BLOGI JA VIERASKIRJA'); await checkBlogi(browser); await checkZina(browser); await checkCelojums(browser); await checkRss(); await checkVieraskirja(browser); await checkKatko();
     console.log('PALVELIN'); await checkPalvelin();
   } finally {

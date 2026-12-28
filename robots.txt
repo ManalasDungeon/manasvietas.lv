@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://xn--mansviets-7bbf.lv/sitemap.xml
+Sitemap: https://xn--mansviets-7bbf.lv/vitrupe/sitemap.xml

@@ -12,6 +12,7 @@
  * Esikatselu: ?revontulet (tai ?revontulet=1…3 voimakkuuden mukaan).
  */
 require_once __DIR__ . '/laiks_apu.php';
+require_once __DIR__ . '/md_juuri.php';
 
 /**
  * Vuorokauden vaihe ja auringon paikka.
@@ -58,7 +59,7 @@ function taivas_tekstit(): array
  */
 function taivas_kp(?int $nyt = null): ?float
 {
-    $f = md_juuri() . '/vitrupe/data/laiks.json';   // manalasdungeon.lv:n säädata (apaksl.php)
+    $f = md_juuri() . '/vitrupe/data/laiks.json';   // manalasdungeon.lv:n säädata (md_juuri.php)
     $raw = is_readable($f) ? @file_get_contents($f) : false;
     $d = $raw !== false ? json_decode($raw, true) : null;
     if (!is_array($d) || !is_numeric($d['aurora']['kp_now'] ?? null) || !is_string($d['updated'] ?? null)) { return null; }

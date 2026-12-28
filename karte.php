@@ -24,8 +24,8 @@ $lue = static function (string $f): ?array {
 };
 $D = karte_data($lue(md_juuri() . '/vitrupe/data/laiks.json'), $lue(md_juuri() . '/vitrupe/data/vidzeme.json'), time());   // manalasdungeon.lv:n säädata
 
-$vitrupeUrl = 'https://manalasdungeon.lv/vitrupe/' . ($lang === 'lv' ? '' : $lang . '/') . '#laiks';
-$galleriaUrl = 'https://manalasdungeon.lv/vitrupe/' . ($lang === 'lv' ? '' : $lang . '/') . 'kuvat.php';
+$vitrupeUrl = SITE_URL . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/') . '#laiks';
+$galleriaUrl = SITE_URL . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/') . 'kuvat.php';
 $vidzemeUrl = page_url('vidzeme', $lang) . '#vz-weather-title';
 $kortit = [
     'T' => array_intersect_key($T, array_flip(['nyt', 'tuuli', 'aallot', 'meri', 'vesi', 'taso', 'muutos', 'ei_dataa', 'lisaa',

@@ -174,7 +174,7 @@ function karte_vietat(): array
  */
 function karte_kuvat(string $lang): array
 {
-    $f = md_juuri() . '/vitrupe/lang/' . (in_array($lang, ['lv', 'en', 'fi'], true) ? $lang : 'lv') . '.php';
+    $f = dirname(__DIR__) . '/vitrupe/lang/' . (in_array($lang, ['lv', 'en', 'fi'], true) ? $lang : 'lv') . '.php';   // Vitrupen kuvatekstit
     $kielet = is_file($f) ? require $f : [];
     $cap = is_array($kielet) && is_array($kielet['gallery']['cap'] ?? null) ? $kielet['gallery']['cap'] : [];
     $out = [];

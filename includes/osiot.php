@@ -11,7 +11,7 @@
 function mv_osiot(): array
 {
     return [
-        ['id' => 'vitrupe', 'ryhma' => 'piekraste', 'zime' => 'saule', 'url' => ['vitrupe/', 'md'],
+        ['id' => 'vitrupe', 'ryhma' => 'piekraste', 'zime' => 'saule', 'url' => ['vitrupe/', 'mv'],
          'nimi' => ['lv' => 'Vitrupes pludmale', 'en' => 'Vitrupe beach', 'fi' => 'Vitrupen ranta'],
          'kuvaus' => ['lv' => 'Divpadsmit kilometri akmeņainas jūrmalas starp Tūju un Vitrupi.',
                       'en' => 'Twelve kilometres of stony seashore between Tūja and Vitrupe.',
@@ -54,6 +54,9 @@ function mv_osiot(): array
 function mv_osio_url(array $osio, string $lang): string
 {
     [$sivu, $missa] = $osio['url'];
+    if ($sivu === 'vitrupe/') {   // Vitrupen kieliversiot polkuna: /vitrupe/en/
+        return SITE_URL . 'vitrupe/' . ($lang === SITE_DEFAULT_LANG ? '' : $lang . '/');
+    }
     return $missa === 'mv' ? lapa_url($sivu, $lang) : md_url($sivu, $lang);
 }
 
