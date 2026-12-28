@@ -149,7 +149,7 @@ $loc = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang];
     <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(lapa_url('privatums', $lang)) ?>">
     <meta property="og:locale" content="<?= $loc ?>">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <?= ikonit() ?>
     <?= head_fonts() ?>
 
     <link rel="stylesheet" href="<?= h(asset('pamats.css')) ?>">

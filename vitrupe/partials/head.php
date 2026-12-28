@@ -6,6 +6,9 @@ $locales = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/fonts/klasiskie.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/fonts/klasiskie.css') ?: 1) ?>">
     <link rel="stylesheet" href="/saakaavio.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/saakaavio.css') ?: 1) ?>">
     <link rel="stylesheet" href="/taivas.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/taivas.css') ?: 1) ?>">

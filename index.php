@@ -72,7 +72,7 @@ $josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks',
     <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(lapa_url('', $lang)) ?>">
     <meta property="og:locale" content="<?= $T['loc'] ?>">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <?= ikonit() ?>
     <?= head_fonts() ?>
 
     <link rel="stylesheet" href="<?= h(asset('pamats.css')) ?>">
@@ -92,7 +92,7 @@ $josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks',
         <span class="sakums__tekija">Marko Nakari (Mana)</span>
         <?= kielivalitsin('', $lang) ?>
     </div>
-    <h1><?= h(SITE_NAME) ?></h1>
+    <h1 class="sakums__logo"><?= str_replace('<svg ', '<svg aria-label="' . h(SITE_NAME) . '" ', trim((string) file_get_contents(__DIR__ . '/images/logo/logo.svg'))) ?></h1>
     <p class="sakums__intro"><?= h($T['intro']) ?></p>
 <?php foreach ($ryhmat as $ryhma => $lista): ?>
     <section class="ryhma" aria-labelledby="r-<?= $ryhma ?>">

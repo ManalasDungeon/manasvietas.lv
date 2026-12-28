@@ -117,7 +117,9 @@ async function checkEtusivu(browser) {
         r.canonical === 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 'en,fi,lv,x-default',
         `${r.title.length} / ${r.desc.length} / ${r.canonical} / ${r.hreflang}`);
     }
-    const fontit = await page.evaluate(async () => { await document.fonts.ready; return ['Young Serif', 'Alegreya Sans'].map((f) => document.fonts.check(`16px "${f}"`, 'Manās vietās ģķļņšž')); });
+    /* fonts.load: latin-ext-tiedosto ladataan vasta, kun sivulla on sen merkkejä (otsikko on nyt logo-svg) → ladataan ja tarkistetaan kattavuus */
+    const fontit = await page.evaluate(async () => { await document.fonts.ready; const t = 'Manās vietās ģķļņšž';
+      return Promise.all(['Young Serif', 'Alegreya Sans'].map(async (f) => { await document.fonts.load(`16px "${f}"`, t); return document.fonts.check(`16px "${f}"`, t); })); });
     rec('etusivu', 'etusivu: omat fontit latautuvat latvian merkkeineen (ā ģ ķ ļ ņ š ž)', fontit.every(Boolean), JSON.stringify(fontit));
     rec('etusivu', 'etusivu: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
@@ -223,6 +225,17 @@ async function checkPalvelin() {
     rec('palvelin', 'includes/ ei ole suoraan luettavissa', i.status === 403, String(i.status));
     const r = await fetch(url('/'));
     const csp = r.headers.get('content-security-policy') || '';
+    /* Kuvakkeet (logo: nasta + Auseklis, 28.12.2026) */
+    const kuvakkeet = [];
+    for (const [u, tyyppi] of [['/favicon.svg', 'svg'], ['/favicon.ico', 'icon'], ['/apple-touch-icon.png', 'png'], ['/images/icon-192.png', 'png'], ['/images/icon-512.png', 'png'], ['/images/logo/logo.svg', 'svg']]) {
+      const k = await fetch(url(u));
+      if (k.status !== 200 || !(k.headers.get('content-type') || '').includes(tyyppi)) kuvakkeet.push(`${u} ${k.status} ${k.headers.get('content-type')}`);
+    }
+    const etuHtml = await (await fetch(url('/'))).text();
+    const linkit = ['rel="icon" href="/favicon.svg"', 'rel="icon" href="/favicon.ico"', 'rel="apple-touch-icon"', 'rel="manifest" href="/site.webmanifest"'].filter((l) => !etuHtml.includes(l));
+    const mf = JSON.parse(await (await fetch(url('/site.webmanifest'))).text());
+    rec('palvelin', 'kuvakkeet ja logo saatavilla, linkitetty etusivulla, manifestissa 192 ja 512 px', kuvakkeet.length === 0 && linkit.length === 0 &&
+      mf.icons.map((i) => i.sizes).join() === '192x192,512x512' && mf.name === 'Manās vietās', JSON.stringify({ kuvakkeet, linkit }));
     rec('palvelin', "CSP: default-src 'self', skriptit ja tyylitiedostot vain omasta osoitteesta (unsafe-inline vain style-attribuuteille)",
       csp.includes("default-src 'self'") && csp.includes("script-src 'self';") && csp.includes("style-src 'self';") && csp.replace("style-src-attr 'unsafe-inline'", '').indexOf('unsafe') === -1, csp);
   } catch (e) {

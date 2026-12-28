@@ -23,6 +23,8 @@
 .sakums__yla{display:flex; justify-content:space-between; align-items:center; margin-bottom:clamp(30px,6vh,72px)}
 .sakums__tekija{font-size:1rem; color:var(--jura-teksts)}
 .sakums h1{font:400 clamp(2.8rem,4.4vw,4.3rem)/1 var(--virsraksts); margin:0 0 .3em; letter-spacing:-.015em}
+/* Logo (nasta + Auseklis + sanamerkki, images/logo/logo.svg) otsikkona; teksti svg:n <title>-elementissä */
+.sakums__logo svg{display:block; height:clamp(92px,8.6vw,128px); width:auto; max-width:100%; margin-left:-4px}
 .sakums__intro{font-size:1.25rem; line-height:1.5; max-width:32ch; margin:0 0 clamp(28px,5vh,56px)}
 
 .ryhma{margin:0 0 24px}
@@ -52,6 +54,7 @@
   .ryhma, .sakums__ala{max-width:680px}
   .sakums__yla{margin-bottom:34vh}
   .sakums h1{font-size:3rem; text-shadow:0 0 18px var(--jura)}
+  .sakums__logo svg{height:86px}
   .sakums__intro{font-size:1.15rem}
   .josta{flex-wrap:wrap}
 }

@@ -113,5 +113,5 @@ function apaksl_head(): string
         . "\n    " . '<link rel="stylesheet" href="/' . h(asset('fonts/fonts.css')) . '">'
         . "\n    " . '<link rel="stylesheet" href="/' . h(asset('fonts/klasiskie.css')) . '">'
         . "\n    " . '<link rel="stylesheet" href="/' . h(asset('apaksl.css')) . '">'
-        . "\n    " . '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+        . "\n    " . ikonit();
 }

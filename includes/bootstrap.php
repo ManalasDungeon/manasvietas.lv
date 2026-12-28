@@ -70,6 +70,15 @@ function head_fonts(): string
         . "\n    " . '<link rel="stylesheet" href="' . h(asset('fonts/fonts.css')) . '">';
 }
 
+/** Kuvakkeet: SVG-favicon (nasta + Auseklis), ICO vanhoille selaimille, puhelimen kuvake ja web-manifest. */
+function ikonit(): string
+{
+    return '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+        . "\n    " . '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">'
+        . "\n    " . '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+        . "\n    " . '<link rel="manifest" href="/site.webmanifest">';
+}
+
 /**
  * @param string|callable(string): string $sivu sivun nimi tai osoitefunktio kielelle
  * $muunnelma: '' = kartan päällä (etusivu), 'tumss' = valokuva- ja tummat taustat (pilleri, apaksl.css)
