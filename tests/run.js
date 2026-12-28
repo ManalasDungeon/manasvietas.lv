@@ -108,6 +108,26 @@ async function checkKartta(browser) {
   } finally { await ctx.close(); }
 }
 
+/* ---------- Kartta näkyy kaikissa ko'oissa: myös tabletti pystyssä (28.12.: iPadilla näkyi vain meri) ---------- */
+async function checkKarttaKoot(browser) {
+  for (const [w, h] of [[1440, 900], [1180, 820], [1024, 1366], [820, 1180], [768, 1024], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1100, hasTouch: w < 1100 });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(url('/'), { waitUntil: 'load' });
+      const r = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pin')].map((g) => {
+        const b = g.querySelector('circle').getBoundingClientRect();
+        return [g.querySelector('text').textContent, b.x > 0 && b.right < innerWidth && b.y > 0 && b.bottom < innerHeight];
+      })));
+      const nakyvat = Object.entries(r).filter(([, v]) => v).map(([k]) => k);
+      rec('kartta', `kartta ${w}×${h}: rannikon paikat näkyvät (Salacgrīva, Vitrupe, Tūja, Limbaži)`,
+        ['Salacgrīva', 'Vitrupe', 'Tūja', 'Limbaži'].every((n) => r[n]), nakyvat.join(', '));
+    } catch (e) {
+      rec('kartta', `kartta ${w}×${h}`, false, e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
+}
+
 /* ---------- Saavutettavuus ja asettelu tietokoneella ja puhelimella ---------- */
 async function checkSaavutettavuus(browser) {
   for (const [nimi, vp, mob] of [['tietokone', { width: 1366, height: 768 }, false], ['puhelin', { width: 390, height: 844 }, true]]) {
@@ -328,7 +348,7 @@ async function checkPranajamaAani(browser) {
   const alku = Date.now();
   try {
     console.log('ETUSIVU'); await checkEtusivu(browser);
-    console.log('KARTTA'); await checkKartta(browser);
+    console.log('KARTTA'); await checkKartta(browser); await checkKarttaKoot(browser);
     console.log('SAAVUTETTAVUUS'); await checkSaavutettavuus(browser);
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
     console.log('PALVELIN'); await checkPalvelin();

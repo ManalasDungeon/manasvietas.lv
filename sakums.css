@@ -42,12 +42,14 @@
 .josta__z{width:22px; height:22px}
 .josta__z:nth-child(3n+2){color:var(--karmins)}
 
-/* ---------- Puhelin: kartta ylhäällä, lista alla ---------- */
-@media (max-width:760px){
+/* ---------- Puhelin ja tabletti pystyssä: kartta ylhäällä, lista alla ----------
+   Pystyasennossa leveä kartta rajautuisi korkeuden mukaan niin, että näkyisi vain meri. */
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px){
   .karte{position:relative; height:58vh; overflow:hidden}
   .karte > svg{width:calc(100% + 250px); margin-left:-250px}
-  .sakums__sisus{width:auto; padding:24px 20px 40px; margin-top:-58vh;
-    background:linear-gradient(transparent 0, transparent 44vh, var(--jura) 52vh)}
+  .karte::after{content:""; position:absolute; left:0; right:0; bottom:0; height:16vh; background:linear-gradient(transparent, var(--jura) 75%)}
+  .sakums__sisus{width:auto; padding:24px clamp(20px,5vw,48px) 40px; margin-top:-58vh}
+  .ryhma, .sakums__ala{max-width:680px}
   .sakums__yla{margin-bottom:34vh}
   .sakums h1{font-size:3rem; text-shadow:0 0 18px var(--jura)}
   .sakums__intro{font-size:1.15rem}
