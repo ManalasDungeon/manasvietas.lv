@@ -1,0 +1,72 @@
+/* manāsvietās.lv — alasivujen yhteiset osat (Joga, Prānājāma): ohituslinkki, paluulinkki, kielivalitsin
+   valokuvataustalla ja alatunniste. Sivut säilyttävät oman ilmeensä (joga.css, pranajama.css).
+   Värit: sivujen tyylit käyttävät manalasdungeon.lv:n nimiä, jotka määritellään tässä. */
+:root {
+  --md-viini: #9e1b32;
+  --md-viini-syva: #8d2027;
+  --md-lippu: #9e3039;
+  --md-kulta: #e4c77a;
+  --md-kulta-vaalea: #f3d98a;
+  --md-kulta-tumma: #c9973a;
+}
+
+/* "Pāriet uz saturu": piilossa, kunnes saa näppäimistöfokuksen */
+.ohitus {
+  position: fixed; top: 12px; left: 12px; z-index: 10000;
+  padding: .7rem 1.15rem; border-radius: 999px;
+  background: #1a0d0d; color: var(--md-kulta-vaalea); border: 2px solid var(--md-kulta-vaalea);
+  font: 500 1rem/1.2 'Alegreya Sans', system-ui, sans-serif; text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  transform: translateY(calc(-100% - 24px));
+}
+.ohitus:focus, .ohitus:focus-visible { transform: none; outline: 3px solid #fff; outline-offset: 2px; }
+#sisalto { scroll-margin-top: 72px; }
+#sisalto:focus { outline: none; }
+
+/* Kielivalitsin valokuva- ja tummilla taustoilla: pilleriryhmä (sijoitus sivun omasta luokasta) */
+.kv--tumss {
+  display: flex;
+  gap: .15rem; padding: .2rem; border-radius: 30px;
+  background: rgba(20, 10, 10, .72); border: 1px solid rgba(255, 255, 255, .25);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.kv--tumss a {
+  min-width: 0; padding: .32rem .7rem; border: 0; border-radius: 20px; text-decoration: none; text-align: center;
+  font: 500 .82rem/1.2 'Alegreya Sans', system-ui, sans-serif; letter-spacing: .04em;
+  color: #f5ece0; opacity: .85; transition: background-color .2s, opacity .2s;
+}
+.kv--tumss a:hover { color: #fff; opacity: 1; background: rgba(255, 255, 255, .1); }
+.kv--tumss a[aria-current] { opacity: 1; color: #fff; background: var(--md-lippu); }
+
+/* Paluulinkki: sama pilleri kuin kielivalitsimessa */
+.paluu {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 30px;
+  font: 500 .88rem/1.2 'Alegreya Sans', system-ui, sans-serif; letter-spacing: .02em;
+  text-decoration: none; transition: background-color .2s, color .2s;
+}
+.paluu__nuoli { transition: transform .2s; }
+.paluu:hover .paluu__nuoli, .paluu:focus-visible .paluu__nuoli { transform: translateX(-3px); }
+.paluu--tumss {
+  color: #f5ece0; background: rgba(20, 10, 10, .72); border: 1px solid rgba(255, 255, 255, .25);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.paluu--tumss:hover { background: var(--md-lippu); color: #fff; }
+.paluu-nav { display: contents; }
+
+/* Alatunniste: sivun oma sisältö, sen alla tekijänrivi */
+.mvf .mvf__copy { margin: 1.2rem 0 0; font: 400 .9rem/1.6 'Alegreya Sans', system-ui, sans-serif; }
+.mvf .mvf__copy:first-child { margin-top: 0; }
+.mvf .mvf__copy a { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.mvf .mvf__copy a:hover { text-decoration-thickness: 2px; }
+.mvf--tumss .mvf__copy { color: rgba(245, 238, 226, .8); text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.mvf--tumss .mvf__copy a { color: var(--md-kulta-vaalea); }
+.mvf__z { width: 1em; height: 1em; vertical-align: -.14em; margin-right: .45em; color: var(--md-kulta);
+  fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: square; }
+.mvf__z .t { fill: currentColor; stroke: none; }
+
+[role="region"][tabindex="0"]:focus-visible { outline: 2px solid var(--md-kulta-tumma); outline-offset: 3px; }
+
+@media print {
+  .ohitus, .kv--tumss, .paluu { display: none; }
+  .mvf .mvf__copy, .mvf .mvf__copy a { color: #444; text-shadow: none; }
+}

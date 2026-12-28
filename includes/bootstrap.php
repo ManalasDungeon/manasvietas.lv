@@ -52,13 +52,15 @@ function md_url(string $sivu, string $lang): string
     return MD_URL . $sivu . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
 }
 
-function head_alternates(string $sivu, string $lang): string
+/** @param string|callable(string): string $sivu sivun nimi ('' = etusivu) tai osoitefunktio kielelle */
+function head_alternates(string|callable $sivu, string $lang): string
 {
-    $r = ['<link rel="canonical" href="' . h(lapa_url($sivu, $lang)) . '">'];
+    $url = !is_string($sivu) ? $sivu : fn(string $l): string => lapa_url($sivu, $l);
+    $r = ['<link rel="canonical" href="' . h($url($lang)) . '">'];
     foreach (SITE_LANGS as $l) {
-        $r[] = '<link rel="alternate" hreflang="' . $l . '" href="' . h(lapa_url($sivu, $l)) . '">';
+        $r[] = '<link rel="alternate" hreflang="' . $l . '" href="' . h($url($l)) . '">';
     }
-    $r[] = '<link rel="alternate" hreflang="x-default" href="' . h(lapa_url($sivu, SITE_DEFAULT_LANG)) . '">';
+    $r[] = '<link rel="alternate" hreflang="x-default" href="' . h($url(SITE_DEFAULT_LANG)) . '">';
     return implode("\n    ", $r);
 }
 
@@ -68,14 +70,19 @@ function head_fonts(): string
         . "\n    " . '<link rel="stylesheet" href="' . h(asset('fonts/fonts.css')) . '">';
 }
 
-function kielivalitsin(string $sivu, string $lang, string $luokka = ''): string
+/**
+ * @param string|callable(string): string $sivu sivun nimi tai osoitefunktio kielelle
+ * $muunnelma: '' = kartan päällä (etusivu), 'tumss' = valokuva- ja tummat taustat (pilleri, apaksl.css)
+ */
+function kielivalitsin(string|callable $sivu, string $lang, string $luokka = '', string $muunnelma = ''): string
 {
+    $url = !is_string($sivu) ? $sivu : fn(string $l): string => lapa_url($sivu, $l);
     $nimet = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
     $otsikko = ['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang];
-    $r = '<nav class="kv' . ($luokka !== '' ? ' ' . $luokka : '') . '" aria-label="' . h($otsikko) . '">';
+    $r = '<nav class="kv' . ($muunnelma !== '' ? ' kv--' . $muunnelma : '') . ($luokka !== '' ? ' ' . $luokka : '') . '" aria-label="' . h($otsikko) . '">';
     foreach (SITE_LANGS as $l) {
         $nyt = $l === $lang ? ' aria-current="true"' : '';
-        $r .= '<a href="' . h(lapa_url($sivu, $l)) . '" hreflang="' . $l . '" lang="' . $l . '" title="' . h($nimet[$l]) . '"' . $nyt . '>' . strtoupper($l) . '</a>';
+        $r .= '<a href="' . h($url($l)) . '" hreflang="' . $l . '" lang="' . $l . '" title="' . h($nimet[$l]) . '"' . $nyt . '>' . strtoupper($l) . '</a>';
     }
     return $r . '</nav>';
 }

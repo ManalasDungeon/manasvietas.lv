@@ -12,6 +12,8 @@ if (str_starts_with($polku, '/includes/') || str_starts_with($polku, '/tests/') 
 }
 if ($polku === '/sitemap.xml') { require $juuri . '/sitemap.php'; return true; }
 if ($polku === '/') { require $juuri . '/index.php'; return true; }
+const SIISTIT = ['joga', 'pranajama'];   // sama lista kuin .htaccessissa
+if (in_array(ltrim($polku, '/'), SIISTIT, true)) { require $juuri . $polku . '.php'; return true; }
 $tiedosto = $juuri . $polku;
 if (is_file($tiedosto)) {
     if (str_ends_with($polku, '.php')) { require $tiedosto; return true; }

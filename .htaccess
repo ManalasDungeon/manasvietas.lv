@@ -8,6 +8,13 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^xn--mansviets-7bbf\.lv$ [NC]
 RewriteRule ^ https://xn--mansviets-7bbf.lv%{REQUEST_URI} [R=301,L]
 
+# ----- Siistit osoitteet: /joga avaa joga.php:n (kieliversiot ?lang=en / ?lang=fi) -----
+# Sama lista: tests/router.php ja sitemap.php (SIVUT).
+RewriteRule ^(joga|pranajama)/$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/(joga|pranajama)\.php[\s?] [NC]
+RewriteRule ^(joga|pranajama)\.php$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+RewriteRule ^(joga|pranajama)$ $1.php [L,QSA]
+
 # ----- Sivukartta PHP:n kautta -----
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
