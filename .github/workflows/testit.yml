@@ -1,0 +1,50 @@
+# Ajaa manāsvietās.lv:n testit jokaisen päivityksen yhteydessä: PHP:n syntaksi ja selaintestit
+# omalla php -S -palvelimella repokansiota vastaan (oikeaa sivustoa ei kosketa).
+name: Testit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Hae koodi
+        uses: actions/checkout@v7
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring
+          coverage: none
+
+      - name: PHP:n syntaksi
+        run: find . -name '*.php' -not -path './tests/node_modules/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Asenna testien riippuvuudet
+        working-directory: tests
+        run: npm install --no-audit --no-fund
+
+      - name: Asenna Chromium
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Aja selaintestit
+        working-directory: tests
+        run: node run.js

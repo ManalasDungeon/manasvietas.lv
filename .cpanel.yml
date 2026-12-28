@@ -1,0 +1,8 @@
+---
+# cPanel Git Version Control -julkaisu (Manage → Pull or Deploy → Deploy HEAD Commit).
+# Kopioi sivuston tiedostot repokansiosta manāsvietās.lv:n verkkojuureen.
+# EI --delete-valitsinta: palvelimen omat tiedostot jäävät koskematta.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home3/manalasd/manasvietas.lv/
+    - /usr/bin/rsync -rlt --exclude='.git' --exclude='.github' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='tests/' --exclude='*.md' ./ $DEPLOYPATH

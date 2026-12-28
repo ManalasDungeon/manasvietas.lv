@@ -1,0 +1,10 @@
+{
+  "name": "manasvietas-tests",
+  "private": true,
+  "description": "manāsvietās.lv:n selaintestit (Playwright + axe-core)",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "playwright": "^1.48.0"
+  }
+}

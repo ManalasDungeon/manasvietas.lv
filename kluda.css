@@ -1,0 +1,7 @@
+/* 404-sivu */
+.kluda{min-height:100vh; display:grid; place-items:center; padding:24px}
+.kluda main{max-width:34rem; text-align:center}
+.kluda__z{width:64px; height:64px; color:var(--karmins); margin-bottom:18px}
+.kluda h1{font:400 clamp(2rem,6vw,3rem)/1.1 var(--virsraksts); margin:0 0 .4em}
+.kluda p{font-size:1.15rem}
+.kluda a{font-weight:500}

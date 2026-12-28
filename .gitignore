@@ -1,0 +1,15 @@
+# Salaisuudet: EI KOSKAAN versionhallintaan
+db_config.php
+*_config.php
+!*.example.php
+
+# Paketit ja työtiedostot
+node_modules/
+tests/tulokset/
+*.zip
+*.log
+error_log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

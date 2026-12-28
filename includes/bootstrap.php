@@ -1,0 +1,90 @@
+<?php
+/**
+ * Yhteinen kerros kaikille manāsvietās.lv:n sivuille: kieli, osoitteet, <head>-palat ja turvaotsakkeet.
+ * Käyttö sivun alussa:  require_once __DIR__ . '/includes/bootstrap.php';
+ *
+ *   site_lang()                    kieli ?lang=-parametrista (lv oletus, en, fi)
+ *   h($s)                          HTML-suojaus
+ *   asset('tyyli.css')             osoite + ?v=<muokkausaika>
+ *   lapa_url('joga', $lang)        kanoninen osoite kieliversiolle ('' = etusivu)
+ *   head_alternates($sivu, $lang)  canonical + hreflang (lv, en, fi, x-default)
+ *   head_fonts()                   omat fontit + tärkeimmän fontin esilataus
+ *   kielivalitsin($sivu, $lang)    LV / EN / FI
+ *
+ * Verkkotunnus on IDN: manāsvietās.lv = xn--mansviets-7bbf.lv. HTML:n osoitteissa käytetään
+ * punycode-muotoa; selain näyttää kävijälle ā-kirjaimet.
+ */
+if (defined('MV_BOOT')) { return; }
+define('MV_BOOT', true);
+
+const SITE_URL          = 'https://xn--mansviets-7bbf.lv/';
+const SITE_NAME         = 'Manās vietās';
+const SITE_LANGS        = ['lv', 'en', 'fi'];
+const SITE_DEFAULT_LANG = 'lv';
+/** Ammatillinen sivusto, jolla siirtämättömät sivut vielä ovat. */
+const MD_URL            = 'https://manalasdungeon.lv/';
+define('SITE_ROOT', dirname(__DIR__));
+date_default_timezone_set('Europe/Riga');
+
+function site_lang(): string
+{
+    $l = $_GET['lang'] ?? '';
+    return (is_string($l) && in_array($l, SITE_LANGS, true)) ? $l : SITE_DEFAULT_LANG;
+}
+
+function h(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+
+function asset(string $polku): string
+{
+    $v = @filemtime(SITE_ROOT . '/' . ltrim($polku, '/')) ?: 1;
+    return $polku . '?v=' . $v;
+}
+
+/** lapa_url('', 'en') → https://xn--mansviets-7bbf.lv/?lang=en */
+function lapa_url(string $sivu, string $lang): string
+{
+    return SITE_URL . $sivu . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
+}
+
+/** Osoite manalasdungeon.lv:n sivulle samalla kielellä (siirtämättömät sivut). */
+function md_url(string $sivu, string $lang): string
+{
+    return MD_URL . $sivu . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
+}
+
+function head_alternates(string $sivu, string $lang): string
+{
+    $r = ['<link rel="canonical" href="' . h(lapa_url($sivu, $lang)) . '">'];
+    foreach (SITE_LANGS as $l) {
+        $r[] = '<link rel="alternate" hreflang="' . $l . '" href="' . h(lapa_url($sivu, $l)) . '">';
+    }
+    $r[] = '<link rel="alternate" hreflang="x-default" href="' . h(lapa_url($sivu, SITE_DEFAULT_LANG)) . '">';
+    return implode("\n    ", $r);
+}
+
+function head_fonts(): string
+{
+    return '<link rel="preload" href="fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
+        . "\n    " . '<link rel="stylesheet" href="' . h(asset('fonts/fonts.css')) . '">';
+}
+
+function kielivalitsin(string $sivu, string $lang, string $luokka = ''): string
+{
+    $nimet = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
+    $otsikko = ['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang];
+    $r = '<nav class="kv' . ($luokka !== '' ? ' ' . $luokka : '') . '" aria-label="' . h($otsikko) . '">';
+    foreach (SITE_LANGS as $l) {
+        $nyt = $l === $lang ? ' aria-current="true"' : '';
+        $r .= '<a href="' . h(lapa_url($sivu, $l)) . '" hreflang="' . $l . '" lang="' . $l . '" title="' . h($nimet[$l]) . '"' . $nyt . '>' . strtoupper($l) . '</a>';
+    }
+    return $r . '</nav>';
+}
+
+/** Turvaotsakkeet PHP-sivuille. Staattisille tiedostoille samat .htaccess:ssa. */
+function turvaotsakkeet(): void
+{
+    if (headers_sent()) { return; }
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; "
+        . "connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests");
+}
+turvaotsakkeet();

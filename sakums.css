@@ -1,0 +1,56 @@
+/* manāsvietās.lv — etusivu: kartta koko sivun taustana, tekstit meren puolella. */
+.sakums{min-height:100vh}
+
+/* ---------- Kartta ---------- */
+.karte{position:fixed; inset:0; z-index:0}
+.karte > svg{display:block; width:100%; height:100%}
+.kt-meri{fill:var(--jura)}
+.kt-naapuri{fill:var(--kaimins); stroke:var(--robeza); stroke-width:.8}
+.kt-maa{fill:var(--smiltis); stroke:var(--robeza); stroke-width:1.1}
+.kt-novads{fill:none; stroke:var(--novads); stroke-width:1; stroke-dasharray:3 4}
+.kt-jarvi{fill:var(--jura-tumsa); stroke:none}
+.kt-joki{fill:none; stroke:var(--upe); stroke-width:2.2}
+.kt-yleis{display:none}
+.pin__p{fill:var(--karmins); stroke:#f3efe4; stroke-width:2.5; transition:r .25s ease}
+.pin__z{fill:none; stroke:#fff; stroke-width:9; stroke-linecap:square; overflow:visible}
+.pin__z .t{fill:#fff; stroke:none}
+.pin text{font:italic 500 19px var(--karte-nosaukums); fill:var(--tinte); paint-order:stroke; stroke:var(--smiltis); stroke-width:5px; stroke-linejoin:round; transition:fill .2s}
+.pin.on .pin__p{r:15}
+.pin.on text{fill:var(--karmins)}
+
+/* ---------- Tekstipalsta meren päällä ---------- */
+.sakums__sisus{position:relative; z-index:1; width:min(560px, 42vw); padding:clamp(26px,5vh,52px) 0 40px clamp(28px,5vw,88px)}
+.sakums__yla{display:flex; justify-content:space-between; align-items:center; margin-bottom:clamp(30px,6vh,72px)}
+.sakums__tekija{font-size:1rem; color:var(--jura-teksts)}
+.sakums h1{font:400 clamp(2.8rem,4.4vw,4.3rem)/1 var(--virsraksts); margin:0 0 .3em; letter-spacing:-.015em}
+.sakums__intro{font-size:1.25rem; line-height:1.5; max-width:32ch; margin:0 0 clamp(28px,5vh,56px)}
+
+.ryhma{margin:0 0 24px}
+.ryhma h2{font:500 .95rem var(--teksts); color:var(--jura-teksts); margin:0 0 4px; padding-bottom:6px; border-bottom:1px solid var(--linija)}
+.ryhma ul{list-style:none; margin:0; padding:0}
+.ryhma a{display:grid; grid-template-columns:34px 1fr; align-items:center; column-gap:14px; row-gap:1px; padding:10px 0; text-decoration:none; border-bottom:1px solid var(--linija)}
+.ryhma__z{grid-row:1 / 3; width:26px; height:26px; transition:color .2s, transform .35s cubic-bezier(.2,.7,.2,1)}
+.ryhma__t{font:400 1.14rem/1.3 var(--virsraksts)}
+.ryhma__k{grid-column:2; font-size:.97rem; color:var(--jura-teksts)}
+.ryhma a:hover .ryhma__z, .ryhma a:focus-visible .ryhma__z{color:var(--karmins); transform:rotate(-8deg)}
+.ryhma a:hover .ryhma__t, .ryhma a:focus-visible .ryhma__t{color:var(--karmins)}
+
+.sakums__ala{margin-top:32px; font-size:.95rem; color:var(--jura-teksts)}
+.sakums__ala p{margin:0 0 4px}
+.sakums__ala a{color:var(--tinte)}
+.josta{display:flex; gap:14px; margin-bottom:14px}
+.josta__z{width:22px; height:22px}
+.josta__z:nth-child(3n+2){color:var(--karmins)}
+
+/* ---------- Puhelin: kartta ylhäällä, lista alla ---------- */
+@media (max-width:760px){
+  .karte{position:relative; height:58vh; overflow:hidden}
+  .karte > svg{width:calc(100% + 250px); margin-left:-250px}
+  .sakums__sisus{width:auto; padding:24px 20px 40px; margin-top:-58vh;
+    background:linear-gradient(transparent 0, transparent 44vh, var(--jura) 52vh)}
+  .sakums__yla{margin-bottom:34vh}
+  .sakums h1{font-size:3rem; text-shadow:0 0 18px var(--jura)}
+  .sakums__intro{font-size:1.15rem}
+  .josta{flex-wrap:wrap}
+}
+@media print{.karte{display:none}.sakums__sisus{width:auto}}
