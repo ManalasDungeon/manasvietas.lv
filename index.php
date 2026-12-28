@@ -16,7 +16,7 @@ $TT = [
         'intro' => 'Vidzemes jūrmala, Cēsu puse un joga. Šeit krāju vietas, kurās jūtos kā mājās.',
         'ryhmat' => ['piekraste' => 'Piekraste', 'elpa' => 'Elpa', 'zinas' => 'Ziņas un sveicieni'],
         'kartta' => 'Vidzemes piekrastes karte: Salacgrīva, Vitrupe, Tūja, Limbaži, Valmiera, Cēsis, Līgatne un Sigulda',
-        'tyo'   => 'Darbs, portfolio un CV',
+        'tyo'   => 'Darbs, portfolio un CV', 'privatums' => 'Privātums',
         'loc'   => 'lv_LV',
     ],
     'en' => [
@@ -25,7 +25,7 @@ $TT = [
         'intro' => 'The Vidzeme coast, the Cēsis area and yoga. Here I gather the places where I feel at home.',
         'ryhmat' => ['piekraste' => 'Coast', 'elpa' => 'Breath', 'zinas' => 'News and greetings'],
         'kartta' => 'Map of the Vidzeme coast: Salacgrīva, Vitrupe, Tūja, Limbaži, Valmiera, Cēsis, Līgatne and Sigulda',
-        'tyo'   => 'Work, portfolio and CV',
+        'tyo'   => 'Work, portfolio and CV', 'privatums' => 'Privacy',
         'loc'   => 'en_GB',
     ],
     'fi' => [
@@ -34,7 +34,7 @@ $TT = [
         'intro' => 'Vidzemen rannikko, Cēsisin seutu ja jooga. Tänne kokoan paikat, joissa tunnen olevani kotona.',
         'ryhmat' => ['piekraste' => 'Rannikko', 'elpa' => 'Hengitys', 'zinas' => 'Uutiset ja terveiset'],
         'kartta' => 'Vidzemen rannikon kartta: Salacgrīva, Vitrupe, Tūja, Limbaži, Valmiera, Cēsis, Līgatne ja Sigulda',
-        'tyo'   => 'Työ, portfolio ja CV',
+        'tyo'   => 'Työ, portfolio ja CV', 'privatums' => 'Tietosuoja',
         'loc'   => 'fi_FI',
     ],
 ];
@@ -107,7 +107,7 @@ $josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks',
     <footer class="sakums__ala">
         <div class="josta" aria-hidden="true"><?php foreach ($josta as $z) { echo zime_svg($z, 'josta__z'); } ?></div>
         <p><?= h($T['tyo']) ?>: <a href="<?= h(md_url('', $lang)) ?>">manalasdungeon.lv</a></p>
-        <p class="sakums__copy">© <?= date('Y') ?> Marko Nakari</p>
+        <p class="sakums__copy">© <?= date('Y') ?> Marko Nakari · <a href="<?= h(lapa_url('privatums', $lang)) ?>"><?= h($T['privatums']) ?></a></p>
     </footer>
 </main>
 </body>

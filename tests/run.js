@@ -182,7 +182,7 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
         /* kertaluonteiset tuloanimaatiot (esim. vieraskirjan kortit) loppuun ennen kontrastimittausta, enintään 3 s */
         await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
@@ -195,7 +195,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -215,7 +215,7 @@ async function checkPalvelin() {
     rec('palvelin', '404: tuntematon osoite antaa 404:n ja oman sivun', e.status === 404 && eT.includes('Šī vieta nav kartē'), String(e.status));
     const s = await fetch(url('/sitemap.xml')); const sT = await s.text();
     const locs = [...sT.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
+    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'privatums', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
       .flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
     rec('palvelin', 'sivukartta: kaikki sivut ja julkaistut blogipäivitykset kolmella kielellä hreflang-linkein (ei luonnosta)', s.status === 200 &&
       locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === odotetut.length * 3, locs.join());
@@ -855,6 +855,49 @@ async function checkVitrupeToiminnot(browser) {
   } finally { await ctx.close(); }
 }
 
+/* ---------- Tietosuojasivu (28.12.2026) ja linkit siihen ---------- */
+async function checkPrivatums(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  const h1 = { lv: 'Privātums', en: 'Privacy', fi: 'Tietosuoja' };
+  try {
+    for (const lang of KIELET) {
+      const v = await page.goto(url('/privatums', lang), { waitUntil: 'load' });
+      const r = await page.evaluate(() => ({
+        h1: document.querySelector('h1')?.textContent.trim(), title: document.title, lang: document.documentElement.lang,
+        canonical: document.querySelector('link[rel=canonical]')?.href,
+        hreflang: document.querySelectorAll('link[rel=alternate][hreflang]').length,
+        osiot: document.querySelectorAll('main section h2').length,
+        rivit: [...document.querySelectorAll('main tbody tr td:first-child')].map((t) => t.textContent.trim()),
+        teksti: document.querySelector('main').textContent,
+        alue: document.querySelector('.pr__tabula')?.getAttribute('tabindex'),
+        koti: document.querySelector('.pr__koti')?.href,
+      }));
+      const ok = v.status() === 200 && r.h1 === h1[lang] && r.title === h1[lang] + ' — Manās vietās' && r.lang === lang &&
+        r.canonical === MV + 'privatums' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 4 && r.osiot === 8 &&
+        r.rivit[0] === 'PHPSESSID' && r.rivit[1] === 'md-pj-malja, md-pj-aalto, md-pj-puhe' && r.rivit.length === 3 &&
+        r.teksti.includes('marko.nakari(at)inbox.lv') && !/@gmail|@inbox\.lv/.test(r.teksti) && r.teksti.includes('dvi.gov.lv') &&
+        r.alue === '0' && r.koti === MV + (lang === 'lv' ? '' : '?lang=' + lang);
+      rec('tietosuoja', `/privatums · ${lang}: otsikko, canonical, osiot (vieraskirja, Google Maps, ääniopastus, lokit), tallennustaulukko, yhteys ilman @-osoitetta`, ok, JSON.stringify({ ...r, teksti: r.teksti.length }));
+    }
+    /* sivuston käyttämä selaintallennus vastaa selostetta: blogi ei enää tallenna mitään */
+    await page.goto(url('/blogi'), { waitUntil: 'load' });
+    const blogiTallennus = await page.evaluate(() => Object.keys(localStorage));
+    rec('tietosuoja', 'blogi ei tallenna selaimeen mitään (seloste: vain Pranayaman ääniasetukset)', blogiTallennus.length === 0, blogiTallennus.join());
+    const linkit = [];
+    for (const [polku, valitsin] of [['/', '.sakums__copy a'], ['/joga', '.mvf__copy a'], ['/viesu_gramata', '.mvf__copy a'], ['/vitrupe/', '.lv-footer a']]) {
+      await page.goto(url(polku, 'fi'), { waitUntil: 'load' });
+      const l = await page.$$eval(valitsin, (as) => as.map((a) => a.href));
+      if (!l.includes(MV + 'privatums?lang=fi')) linkit.push(polku + ': ' + l.join());
+    }
+    rec('tietosuoja', 'etusivun, alasivujen ja Vitrupen alatunnisteissa linkki tietosuojasivulle samalla kielellä', linkit.length === 0, linkit.join(' | '));
+    rec('tietosuoja', 'tietosuojasivu: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('tietosuoja', 'tietosuojasivu', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
 /* Tietokantakatko: toinen testipalvelin, jonka tietokantayhteys ei voi onnistua (portti 1) → 503-sivu, sivukartta silti */
 async function checkKatko() {
   if (process.env.ORIGIN) return;
@@ -872,7 +915,7 @@ async function checkKatko() {
     }
     const s = await fetch(KO + '/sitemap.xml');
     const n = ((await s.text()).match(/<loc>/g) || []).length;
-    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 24, `${s.status} ${n}`);
+    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 27, `${s.status} ${n}`);
   } catch (e) {
     rec('katko', 'katko', false, e.message);
   } finally { p.kill(); }
@@ -888,6 +931,7 @@ async function checkKatko() {
     console.log('SAAVUTETTAVUUS'); await checkSaavutettavuus(browser);
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
     console.log('VIDZEME JA KARTTA'); await checkSaakaaviot(browser); await checkKarttaSivu(browser); await checkRevontulet(browser);
+    console.log('TIETOSUOJA'); await checkPrivatums(browser);
     console.log('VITRUPE'); await checkVitrupeSivut(browser); await checkVitrupeToiminnot(browser);
     console.log('BLOGI JA VIERASKIRJA'); await checkBlogi(browser); await checkZina(browser); await checkCelojums(browser); await checkRss(); await checkVieraskirja(browser); await checkKatko();
     console.log('PALVELIN'); await checkPalvelin();

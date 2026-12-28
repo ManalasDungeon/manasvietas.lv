@@ -72,9 +72,11 @@ function alatunniste(string $lang, string $muunnelma = 'tumss', string $luokka =
     require_once __DIR__ . '/zimes.php';
     $vuosi = (int) date('Y');
     $tyo = ['lv' => 'Darbs un portfolio', 'en' => 'Work and portfolio', 'fi' => 'Työ ja portfolio'][$lang] ?? '';
+    $pr  = ['lv' => 'Privātums', 'en' => 'Privacy', 'fi' => 'Tietosuoja'][$lang] ?? '';
     $rivi = zime_svg('saule', 'mvf__z') . '&copy; 2026' . ($vuosi > 2026 ? '–' . $vuosi : '')
           . ' Marko Nakari · <a href="' . h(lapa_url('', $lang)) . '">' . h(SITE_NAME) . '</a>'
-          . ' · ' . h($tyo) . ': <a href="' . h(md_url('', $lang)) . '">manalasdungeon.lv</a>';
+          . ' · ' . h($tyo) . ': <a href="' . h(md_url('', $lang)) . '">manalasdungeon.lv</a>'
+          . ' · <a href="' . h(lapa_url('privatums', $lang)) . '">' . h($pr) . '</a>';
     foreach ($lisa as [$u, $t]) {
         $rivi .= ' · <a href="' . h($u) . '">' . h($t) . '</a>';
     }

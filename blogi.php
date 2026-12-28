@@ -63,12 +63,6 @@ $kkNimi = static fn(string $k): string => zina_kuukausi((int)substr($k, 5, 2), $
 $ryhmat = [];
 foreach ($rows as $r) { $ryhmat[substr((string)$r['izveidots'], 0, 7)][] = $r; }
 
-/* Uusimman ziņan aikaleima — tallennetaan selaimeen, jotta etusivun
-   "uusi"-merkki katoaa, kun kävijä on nähnyt uutiset. */
-$latestTs = (int) db()->query(
-  "SELECT COALESCE(UNIX_TIMESTAMP(MAX(izveidots)), 0)
-   FROM zinas WHERE publicets = 1 AND kategorija = 'zina'"
-)->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -94,7 +88,7 @@ $latestTs = (int) db()->query(
 <?= apaksl_head() ?>
 <link rel="stylesheet" href="/<?= e(asset('blogi.css')) ?>">
 </head>
-<body data-zina-ts="<?= (int)$latestTs ?>" style="--blogi-bg:url(/<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(/<?= asset('images/blogi_bg_m.webp') ?>)">
+<body style="--blogi-bg:url(/<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(/<?= asset('images/blogi_bg_m.webp') ?>)">
 <?= ohituslinkki($lang) ?>
 
   <?= takaisin_linkki(home_url($lang), $T['back'], 'tumma', 'zinas-back') ?>

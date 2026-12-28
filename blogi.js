@@ -1,16 +1,10 @@
-/* Ziņas / Uutiset — blogisivun skriptit.
-   1) Merkitään uusin ziņa nähdyksi (etusivun päiväysmerkki katoaa).
-   2) Uutiskorttien reveal-animaatio vierityksen mukaan. */
+/* Ziņas / Uutiset — blogisivun skriptit: uutiskorttien reveal-animaatio vierityksen mukaan ja kuvan suurennus.
+   (manalasdungeon.lv:n etusivun "uusi"-merkin nähty-tieto jäi pois: eri sivuston selaintallennus ei näy sinne,
+   ja merkki poistuu siellä blogilinkkiä klikatessa.) */
 (function () {
   'use strict';
 
-  // 1) Tallenna viimeksi nähty aikaleima (luetaan body[data-zina-ts]:stä)
-  var ts = document.body.getAttribute('data-zina-ts');
-  if (ts) {
-    try { localStorage.setItem('zina_seen_ts', String(parseInt(ts, 10) || 0)); } catch (e) {}
-  }
-
-  // 2) Reveal-animaatio
+  // Reveal-animaatio
   var io = ('IntersectionObserver' in window)
     ? new IntersectionObserver(function (entries) {
         entries.forEach(function (x) {

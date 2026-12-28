@@ -1,0 +1,35 @@
+/* Tietosuojasivu: meren pohjalla hiekanvärinen lehti, jonka vasen reuna on rantaviiva (kartan sävyt, pamats.css). */
+.pr{min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:0 16px}
+.pr__yla, .pr__lapa, .pr__ala{width:100%; max-width:44rem}
+.pr__yla{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 0 14px}
+.pr__koti{font-weight:500; text-decoration:none; padding:6px 0}
+.pr__koti:hover{text-decoration:underline}
+
+.pr__lapa{background:var(--smiltis); border-left:3px solid var(--robeza); padding:clamp(26px, 5vw, 52px) clamp(20px, 5vw, 56px) clamp(30px, 5vw, 48px)}
+.pr__z{width:42px; height:42px; color:var(--karmins); display:block; margin-bottom:14px}
+.pr h1{font:400 clamp(2rem, 6vw, 2.8rem)/1.1 var(--virsraksts); margin:0 0 .5em}
+.pr__ievads{font-size:1.15rem; margin:0 0 .6em}
+.pr__atj{color:#5b5546; font-size:.92rem; margin:0}
+.pr section{margin-top:2em}
+.pr h2{font:400 1.3rem/1.25 var(--virsraksts); margin:0 0 .45em}
+.pr section p{margin:0 0 .8em; max-width:38em}
+
+.pr__tabula{overflow-x:auto}
+.pr__tabula:focus-visible{outline-offset:2px}
+.pr table{border-collapse:collapse; width:100%; min-width:30rem; font-size:.95rem}
+.pr th{font-weight:500; text-align:left; border-bottom:1px solid var(--tinte); padding:6px 10px 6px 0}
+.pr td{border-bottom:1px solid var(--robeza); padding:8px 10px 8px 0; vertical-align:top}
+.pr code{font:500 .88rem/1.4 var(--teksts); overflow-wrap:anywhere}
+
+.pr__ala{padding:18px 0 28px; font-size:.92rem; color:var(--jura-teksts)}
+.pr__ala p{margin:0}
+.pr__ala a{color:var(--tinte); display:inline-block; padding:4px 0}
+@media print{.pr{background:#fff} .pr__lapa{border:0; background:none; padding:0} .pr__yla .kv{display:none}}
+/* Kapealla näytöllä taulukko riveiksi: nimi, tarkoitus ja säilytysaika allekkain (ei sivuttaisvieritystä) */
+@media (max-width:560px){
+  .pr table{min-width:0}
+  .pr thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+  .pr tr{display:block; border-bottom:1px solid var(--robeza); padding:10px 0}
+  .pr td{display:block; border:0; padding:2px 0}
+  .pr td:last-child{color:#5b5546; font-size:.9rem}
+}

@@ -12,7 +12,7 @@ if (str_starts_with($polku, '/includes/') || str_starts_with($polku, '/tests/') 
 }
 if ($polku === '/sitemap.xml') { require $juuri . '/sitemap.php'; return true; }
 if ($polku === '/') { require $juuri . '/index.php'; return true; }
-const SIISTIT = ['joga', 'pranajama', 'vidzeme', 'karte', 'blogi', 'celojums', 'viesu_gramata', 'rss'];   // sama lista kuin .htaccessissa
+const SIISTIT = ['joga', 'pranajama', 'vidzeme', 'karte', 'blogi', 'celojums', 'viesu_gramata', 'rss', 'privatums'];   // sama lista kuin .htaccessissa
 if (in_array(ltrim($polku, '/'), SIISTIT, true)) { require $juuri . $polku . '.php'; return true; }
 if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $polku, $m)) { $_GET['id'] = $m[1]; require $juuri . '/zina.php'; return true; }
 /* Blogikuvat: tuotannossa manalasdungeon.lv:ltä, testeissä (MV_KUVAT_URL=/blogi_kuvat/) testikopion md-kansiosta */
