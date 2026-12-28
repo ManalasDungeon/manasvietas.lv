@@ -58,9 +58,9 @@
 
   /* ---- Ääniopastus silmät kiinni harjoitteluun (kytkimet muistetaan selaimessa) ----
      Aalto: suodatettu kohina voimistuu ja kirkastuu sisäänhengityksellä, hiipuu uloshengityksellä ja hiljenee
-     pidätyksessä; vaiheen vaihtuessa hiljainen kellon ääni. Puhe: selaimen puheääni sanoo vaiheen sivun kielellä. */
-  var aaniK = {}, kohina = null, KIELI = { lv: 'lv-LV', en: 'en-GB', fi: 'fi-FI' }[document.documentElement.lang] || 'lv-LV';
-  var puheAani = null, huomEl = $('.pj-aani__huom');
+     pidätyksessä; vaiheen vaihtuessa hiljainen kellon ääni. Puheopastus poistettu 28.12. (liikaa puhetta). */
+  var aaniK = {}, kohina = null;
+  try { localStorage.removeItem('md-pj-puhe'); } catch (e) { /* ei tallennusta */ }
   Array.prototype.forEach.call(document.querySelectorAll('[data-aani]'), function (k) {
     var avain = k.getAttribute('data-aani');
     aaniK[avain] = k;
@@ -68,32 +68,8 @@
     k.addEventListener('change', function () {
       try { localStorage.setItem('md-pj-' + avain, k.checked ? '1' : '0'); } catch (e) { /* ei tallennusta */ }
       if (avain === 'aalto' && !k.checked) aaltoHiljaa();
-      if (avain === 'puhe') { valitseAani(); if (!k.checked) vaikene(); }
     });
   });
-  function valitseAani() {
-    var ss = window.speechSynthesis;
-    if (!ss) { huomEl.hidden = !aaniK.puhe.checked; return; }
-    var aanet = ss.getVoices() || [], kieli = KIELI.slice(0, 2);
-    puheAani = aanet.filter(function (a) { return a.lang && a.lang.replace('_', '-').toLowerCase() === KIELI.toLowerCase(); })[0]
-      || aanet.filter(function (a) { return a.lang && a.lang.slice(0, 2).toLowerCase() === kieli; })[0] || null;
-    huomEl.hidden = !aaniK.puhe.checked || !aanet.length || !!puheAani;
-  }
-  if (window.speechSynthesis) { valitseAani(); try { window.speechSynthesis.addEventListener('voiceschanged', valitseAani); } catch (e) { /* vanha selain */ } }
-  function puhu(teksti) {
-    var ss = window.speechSynthesis;
-    if (!aaniK.puhe.checked || !ss || !teksti || !window.SpeechSynthesisUtterance) return;
-    var u = new SpeechSynthesisUtterance(teksti);
-    u.lang = KIELI; u.rate = 0.9; u.pitch = 0.95; u.volume = 1;
-    try { if (puheAani) u.voice = puheAani; } catch (e) { /* ääni ei kelpaa: selaimen oletus */ }
-    ss.speak(u);
-  }
-  function vaikene() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ei tukea */ } }
-  function avaaPuhe() {   // iOS: ensimmäinen puhe pitää käynnistää napautuksesta
-    if (aaniK.puhe.checked && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-      var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = KIELI; window.speechSynthesis.speak(u);
-    }
-  }
   function aaltoPaalle() {
     if (!aani || !aaniK.aalto.checked || kohina) return;
     var pituus = aani.sampleRate * 2, puskuri = aani.createBuffer(1, pituus, aani.sampleRate), d = puskuri.getChannelData(0);
@@ -176,13 +152,13 @@
     nappi.setAttribute('aria-pressed', kaynnissa ? 'true' : 'false');
     nappi.setAttribute('aria-label', kaynnissa ? UI.pause : uusi === 'loppu' ? ILTA.ui.alusta : UI.start);
     pidaNaytto(kaynnissa);
-    if (kaynnissa) aaltoPaalle(); else { aaltoHiljaa(); vaikene(); }
+    if (kaynnissa) aaltoPaalle(); else aaltoHiljaa();
     if (!kaynnissa) {
       sana.textContent = uusi === 'tauko' ? UI.paused : uusi === 'loppu' ? ILTA.ui.valmis : UI.hint;
       osaEl.textContent = uusi === 'loppu' ? ILTA.ui.valmis_osa : '';
       luku.textContent = ''; ohjain.removeAttribute('data-humina');
       vaiheNyt = osaNyt = lukuNyt = -1;
-      if (uusi === 'loppu') { ilmoitus.textContent = ILTA.ui.valmis + '. ' + ILTA.ui.valmis_osa; puhu(ILTA.ui.valmis + '. ' + ILTA.ui.valmis_osa); }
+      if (uusi === 'loppu') { ilmoitus.textContent = ILTA.ui.valmis + '. ' + ILTA.ui.valmis_osa; }
     }
   }
 
@@ -196,7 +172,7 @@
     seuraavaEl.textContent = s ? ILTA.ui.seuraava + ': ' + s.tek.nimi : '';
     t = 0; kesto = 1;
     rakenna();
-    if (ilmoita) { ilmoitus.textContent = v.otsikko; malja(1, 0); puhu((i + 1) + '. ' + v.otsikko); }
+    if (ilmoita) { ilmoitus.textContent = v.otsikko; malja(1, 0); }
   }
   function paivitaEteneminen() {
     eteneminen.value = Math.min(1, ohjKokoMs / ohjKesto);
@@ -242,11 +218,9 @@
         if (v.humina) ohjain.setAttribute('data-humina', ''); else ohjain.removeAttribute('data-humina');
         if (!ohjelma || ohjVaiheMs > 1000) ilmoitus.textContent = UI[v.k] + (v.osat.length === 1 ? ' – ' + v.osat[0] : '');
         kello(KELLOT[v.k]);
-        var lisa = v.osat.length && v.osat[0] !== 'mmm' ? ', ' + v.osat[0] : '';
-        puhu(UI[v.k] + lisa);
       }
       var o = v.osat.length ? Math.min(v.osat.length - 1, Math.floor(u * v.osat.length)) : -1;
-      if (o !== osaNyt) { if (o > 0 && osaNyt >= 0) puhu(v.osat[o]); osaNyt = o; osaEl.textContent = o < 0 ? '' : v.osat[o]; }   // dirghan osat ääneen
+      if (o !== osaNyt) { osaNyt = o; osaEl.textContent = o < 0 ? '' : v.osat[o]; }
       var jaljella = Math.max(1, Math.ceil(v.s - (t - alku) - 1e-6));
       if (jaljella !== lukuNyt) { lukuNyt = jaljella; luku.textContent = String(jaljella); }
       var sek = Math.floor(aikaMs / 1000);
@@ -275,7 +249,6 @@
     if (tila === 'kaynnissa') { asetaTila('tauko'); return; }
     if (tila === 'loppu') nollaa();
     herataAani();
-    avaaPuhe();
     if (ohjelma && ohjKokoMs === 0) malja(0.8, 0.05);
     asetaTila('kaynnissa');
     kaynnista();

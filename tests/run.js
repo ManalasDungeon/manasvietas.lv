@@ -389,8 +389,8 @@ async function checkPranajamaIlta(browser) {
   } finally { await ctx.close(); }
 }
 
-/* Pranayaman ääniopastus silmät kiinni harjoitteluun: Puhe sanoo vaiheen ja dirghan osat sivun kielellä
-   (selaimen puhe korvataan nauhurilla), Aalto käynnistyy ilman virheitä ja kytkimet muistetaan. */
+/* Pranayaman ääniopastus silmät kiinni harjoitteluun: vain Aalto (puheopastus poistettu 28.12.). Aalto käynnistyy
+   ilman virheitä, valinta muistetaan, puhekytkintä ei ole eikä selaimen puhetta käytetä. */
 async function checkPranajamaAani(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
@@ -398,21 +398,20 @@ async function checkPranajamaAani(browser) {
   page.on('pageerror', e => jsVirheet.push(e.message));
   await page.addInitScript(() => {
     window.__puhe = [];
-    const aani = { lang: 'fi-FI', name: 'testi' };
+    try { localStorage.setItem('md-pj-puhe', '1'); } catch (e) { /* ei tallennusta */ }
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
-      speak(u) { if (u.text.trim()) window.__puhe.push(u.text + '|' + u.lang); }, cancel() {}, getVoices() { return [aani]; }, addEventListener() {} } });
+      speak(u) { window.__puhe.push(u.text); }, cancel() {}, getVoices() { return []; }, addEventListener() {} } });
   });
   try {
     await page.goto(ORIGIN + '/pranajama?lang=fi', { waitUntil: 'load' });
-    await page.click('label:has([data-aani="puhe"])');
+    const kytkimet = await page.$$eval('[data-aani]', (k) => k.map((x) => x.dataset.aani));
     await page.click('label:has([data-aani="aalto"])');
     await page.click('.pj-lootus');
     await page.waitForTimeout(3400);
-    const r = await page.evaluate(() => ({ puhe: window.__puhe.slice(), muisti: [localStorage.getItem('md-pj-puhe'), localStorage.getItem('md-pj-aalto')],
-      huom: !document.querySelector('.pj-aani__huom').hidden }));
-    rec('jooga', 'pranayama · ääniopastus: puhe sanoo vaiheen ja dirghan osat suomeksi, aalto käynnistyy, valinnat muistetaan',
-      r.puhe[0] === 'Sisään, vatsa|fi-FI' && r.puhe.includes('kyljet|fi-FI') && r.muisti.join() === '1,1' && !r.huom && jsVirheet.length === 0,
-      JSON.stringify(r) + ' ' + jsVirheet.join('; '));
+    const r = await page.evaluate(() => ({ puhe: window.__puhe.length, aalto: localStorage.getItem('md-pj-aalto'), vanha: localStorage.getItem('md-pj-puhe') }));
+    rec('jooga', 'pranayama · ääniopastus: vain aalto (ei puhetta), aalto käynnistyy, valinta muistetaan, vanha puheasetus poistuu',
+      kytkimet.join() === 'aalto' && r.puhe === 0 && r.aalto === '1' && r.vanha === null && jsVirheet.length === 0,
+      JSON.stringify({ kytkimet, ...r }) + ' ' + jsVirheet.join('; '));
   } catch (e) {
     rec('jooga', 'pranayama · ääniopastus', false, e.message.split('\n')[0]);
   } finally { await ctx.close(); }
@@ -888,11 +887,11 @@ async function checkPrivatums(browser) {
         koti: document.querySelector('.pr__koti')?.href,
       }));
       const ok = v.status() === 200 && r.h1 === h1[lang] && r.title === h1[lang] + ' — Manās vietās' && r.lang === lang &&
-        r.canonical === MV + 'privatums' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 4 && r.osiot === 8 &&
-        r.rivit[0] === 'PHPSESSID' && r.rivit[1] === 'md-pj-malja, md-pj-aalto, md-pj-puhe' && r.rivit.length === 3 &&
+        r.canonical === MV + 'privatums' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 4 && r.osiot === 7 &&
+        r.rivit[0] === 'PHPSESSID' && r.rivit[1] === 'md-pj-malja, md-pj-aalto' && r.rivit.length === 3 &&
         r.teksti.includes('marko.nakari(at)inbox.lv') && !/@gmail|@inbox\.lv/.test(r.teksti) && r.teksti.includes('dvi.gov.lv') &&
         r.alue === '0' && r.koti === MV + (lang === 'lv' ? '' : '?lang=' + lang);
-      rec('tietosuoja', `/privatums · ${lang}: otsikko, canonical, osiot (vieraskirja, Google Maps, ääniopastus, lokit), tallennustaulukko, yhteys ilman @-osoitetta`, ok, JSON.stringify({ ...r, teksti: r.teksti.length }));
+      rec('tietosuoja', `/privatums · ${lang}: otsikko, canonical, osiot (vieraskirja, Google Maps, lokit), tallennustaulukko, yhteys ilman @-osoitetta`, ok, JSON.stringify({ ...r, teksti: r.teksti.length }));
     }
     /* sivuston käyttämä selaintallennus vastaa selostetta: blogi ei enää tallenna mitään */
     await page.goto(url('/blogi'), { waitUntil: 'load' });

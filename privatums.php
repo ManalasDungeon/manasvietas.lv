@@ -34,9 +34,6 @@ $TT = [
             ['Google Maps (Vitrupe)', [
                 'Vitrupes sākumlapā un pirmajā galerijā ir iegulta Google Maps karte. Kad karte tiek ielādēta (kad ritināt līdz tai), jūsu pārlūks sazinās ar Google, kas var apstrādāt jūsu IP adresi un iestatīt savas sīkdatnes saskaņā ar Google privātuma politiku (policies.google.com/privacy). Ja to nevēlaties, neritiniet līdz kartei.',
             ]],
-            ['Prānājāmas balss vadība', [
-                'Ja ieslēdzat balss vadību, vingrinājuma vārdus nolasa jūsu pārlūka runas sintēze. Daži pārlūki izmanto sava izstrādātāja tiešsaistes balsis; tad pārlūka izstrādātājam tiek nosūtīti tikai šie vingrinājuma vārdi, nevis dati par jums. Skaņas iestatījumi tiek saglabāti jūsu pārlūkā.',
-            ]],
             ['Servera žurnāli un drošība', [
                 'Hostinga pakalpojumu sniedzējs nano.lv savos servera žurnālos saglabā tehniskus datus (IP adresi, laiku, lapu, pārlūku), lai vietne darbotos un būtu droša. Juridiskais pamats ir leģitīmās intereses — vietnes drošība un darbība.',
             ]],
@@ -45,7 +42,7 @@ $TT = [
         'kraj_th' => ['Nosaukums', 'Mērķis', 'Glabāšanas laiks'],
         'kraj'    => [
             ['PHPSESSID', 'Viesu grāmatas veidlapas aizsardzība; tikai viesu grāmatas lapā, nepieciešama', 'līdz pārlūka aizvēršanai'],
-            ['md-pj-malja, md-pj-aalto, md-pj-puhe', 'Prānājāmas skaņas iestatījumi (dziedošā bļoda, vilnis, balss); pārlūka krātuvē, nevis sīkdatne', 'līdz izdzēšanai'],
+            ['md-pj-malja, md-pj-aalto', 'Prānājāmas skaņas iestatījumi (dziedošā bļoda, vilnis); pārlūka krātuvē, nevis sīkdatne', 'līdz izdzēšanai'],
             ['Google sīkdatnes', 'Iestata Google, ja Vitrupes karte tiek ielādēta', 'saskaņā ar Google politiku'],
         ],
         'oik_h' => 'Jūsu tiesības',
@@ -73,9 +70,6 @@ $TT = [
             ['Google Maps (Vitrupe)', [
                 'The Vitrupe home page and the first gallery embed a Google Maps map. When the map loads (when you scroll to it), your browser connects to Google, which may process your IP address and set its own cookies under Google’s privacy policy (policies.google.com/privacy). If you prefer not to, don’t scroll to the map.',
             ]],
-            ['Pranayama voice guidance', [
-                'If you turn on voice guidance, your browser’s speech synthesis reads out the exercise words. Some browsers use their maker’s online voices; then only these exercise words are sent to the browser maker, not anything about you. The sound settings are saved in your browser.',
-            ]],
             ['Server logs and security', [
                 'The hosting provider nano.lv keeps technical data (IP address, time, page, browser) in its server logs to run and secure the site. The legal basis is legitimate interest in the site’s security and operation.',
             ]],
@@ -84,7 +78,7 @@ $TT = [
         'kraj_th' => ['Name', 'Purpose', 'Kept for'],
         'kraj'    => [
             ['PHPSESSID', 'Protects the guestbook form; only on the guestbook page, necessary', 'until the browser closes'],
-            ['md-pj-malja, md-pj-aalto, md-pj-puhe', 'Pranayama sound settings (singing bowl, wave, voice); browser storage, not a cookie', 'until deleted'],
+            ['md-pj-malja, md-pj-aalto', 'Pranayama sound settings (singing bowl, wave); browser storage, not a cookie', 'until deleted'],
             ['Google cookies', 'Set by Google if the Vitrupe map loads', 'under Google’s policy'],
         ],
         'oik_h' => 'Your rights',
@@ -112,9 +106,6 @@ $TT = [
             ['Google Maps (Vitrupe)', [
                 'Vitrupen etusivulle ja ensimmäiseen galleriaan on upotettu Google Maps -kartta. Kun kartta latautuu (kun vierität sen kohdalle), selaimesi ottaa yhteyden Googleen, joka voi käsitellä IP-osoitettasi ja asettaa omia evästeitään Googlen tietosuojakäytännön mukaisesti (policies.google.com/privacy). Jos et halua tätä, älä vieritä kartan kohdalle.',
             ]],
-            ['Pranayaman ääniopastus', [
-                'Jos otat puheopastuksen käyttöön, harjoituksen sanat lukee selaimesi puhesynteesi. Jotkin selaimet käyttävät valmistajansa verkkoääniä; silloin selaimen valmistajalle lähetetään vain nämä harjoituksen sanat, ei mitään sinusta. Ääniasetukset tallennetaan selaimeesi.',
-            ]],
             ['Palvelinlokit ja tietoturva', [
                 'Palveluntarjoaja nano.lv tallentaa palvelinlokeihin teknisiä tietoja (IP-osoite, aika, sivu, selain) sivuston toimintaa ja tietoturvaa varten. Oikeusperuste on oikeutettu etu eli sivuston tietoturva ja toiminta.',
             ]],
@@ -123,7 +114,7 @@ $TT = [
         'kraj_th' => ['Nimi', 'Tarkoitus', 'Säilytysaika'],
         'kraj'    => [
             ['PHPSESSID', 'Vieraskirjan lomakkeen suojaus; vain vieraskirjan sivulla, välttämätön', 'kunnes selain suljetaan'],
-            ['md-pj-malja, md-pj-aalto, md-pj-puhe', 'Pranayaman ääniasetukset (äänimalja, aalto, puhe); selaimen tallennustila, ei eväste', 'kunnes poistetaan'],
+            ['md-pj-malja, md-pj-aalto', 'Pranayaman ääniasetukset (äänimalja, aalto); selaimen tallennustila, ei eväste', 'kunnes poistetaan'],
             ['Googlen evästeet', 'Google asettaa, jos Vitrupen kartta latautuu', 'Googlen käytännön mukaan'],
         ],
         'oik_h' => 'Oikeutesi',
