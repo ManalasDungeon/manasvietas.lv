@@ -181,6 +181,28 @@ async function checkKarttaKoot(browser) {
       rec('kartta', `kartta ${w}×${h} (tietokone)`, false, e.message.split('\n')[0]);
     } finally { await ctx.close(); }
   }
+  /* Puhelin ja pystynäyttö: kaikki paikat näkyvät kokonaan kartalla yläpalkin ja logon välissä (29.12.). */
+  for (const [w, h] of [[390, 844], [360, 740], [412, 915], [768, 1024], [820, 1180], [1024, 1366]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(url('/'), { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => {
+        const yla = document.querySelector('.sakums__yla').getBoundingClientRect().bottom;
+        const logo = document.querySelector('.sakums__logo').getBoundingClientRect().top;
+        return [...document.querySelectorAll('.pin')].filter((g) => {
+          const c = g.querySelector('circle').getBoundingClientRect(), t = g.querySelector('text').getBoundingClientRect();
+          return !(c.left >= 0 && t.right <= innerWidth && Math.min(c.top, t.top) >= yla && Math.max(c.bottom, t.bottom) <= logo);
+        }).map((g) => g.querySelector('text').textContent);
+      });
+      const vaaka = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      rec('kartta', `kartta ${w}×${h} (puhelin/pysty): kaikki 8 paikkaa näkyvät yläpalkin ja logon välissä`, r.length === 0 && vaaka <= 0, r.join(', ') + ` vaaka ${vaaka}`);
+    } catch (e) {
+      rec('kartta', `kartta ${w}×${h} (puhelin/pysty)`, false, e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
   for (const [w, h] of [[1440, 900], [1180, 820], [1024, 1366], [820, 1180], [768, 1024], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1100, hasTouch: w < 1100 });
     const page = await ctx.newPage();
