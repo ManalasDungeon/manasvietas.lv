@@ -160,6 +160,27 @@ async function checkKartta(browser) {
 
 /* ---------- Kartta näkyy kaikissa ko'oissa: myös tabletti pystyssä (28.12.: iPadilla näkyi vain meri) ---------- */
 async function checkKarttaKoot(browser) {
+  /* Tietokoneella kaikki paikat (ympyrä ja nimi) näkyvät kokonaan tekstipalstan oikealla puolella (29.12.: Sigulda
+     leikkautui leveällä näytöllä). */
+  for (const [w, h] of [[1288, 708], [1366, 768], [1440, 900], [1920, 1080], [2560, 1080], [1024, 768], [1180, 820], [1280, 1024]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(url('/'), { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => {
+        const raja = document.querySelector('.sakums__sisus').getBoundingClientRect().right;
+        return [...document.querySelectorAll('.pin')].filter((g) => {
+          const c = g.querySelector('circle').getBoundingClientRect(), t = g.querySelector('text').getBoundingClientRect();
+          return !(c.left > raja && t.right < innerWidth && c.top >= 0 && t.top >= 0 && c.bottom <= innerHeight && t.bottom <= innerHeight);
+        }).map((g) => g.querySelector('text').textContent);
+      });
+      rec('kartta', `kartta ${w}×${h}: kaikki 8 paikkaa näkyvät kokonaan palstan oikealla puolella`, r.length === 0, r.join(', '));
+    } catch (e) {
+      rec('kartta', `kartta ${w}×${h} (tietokone)`, false, e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
   for (const [w, h] of [[1440, 900], [1180, 820], [1024, 1366], [820, 1180], [768, 1024], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1100, hasTouch: w < 1100 });
     const page = await ctx.newPage();
