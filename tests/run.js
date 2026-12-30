@@ -17,7 +17,7 @@ const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const KIELET = ['lv', 'en', 'fi'];
 const CFG = { viewports: { tietokone: { width: 1366, height: 900 }, puhelin: { width: 390, height: 844 } } };
-const OSIOT = ['vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'zinas', 'viesi'];
+const OSIOT = ['vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'zinas', 'viesi', 'raksti'];
 
 const tulokset = [];
 function rec(ryhma, nimi, ok, tieto = '') {
@@ -59,6 +59,10 @@ tuntisarjat(MD_JUURI);
 /* Testitietokanta (blogi, matkablogi, vieraskirja): oma tilapäinen kanta, EI koskaan tuotanto. Tuotannossa
    sivut lukevat manalasdungeon.lv:n db_config.php:n; testikopioon tulee sen tilalle testiasetus. */
 fs.copyFileSync(path.join(__dirname, 'fixtures', 'db_config.test.php'), path.join(MD_JUURI, 'db_config.php'));
+/* Ylläpitäjän posti testeissä: vastaanottaja keksitty, sendmail.sh tallentaa viestit kansioon (mitään ei lähetetä) */
+fs.writeFileSync(path.join(MD_JUURI, 'mail_config.php'), "<?php\nreturn ['to' => 'yllapito@example.test'];\n");
+const POSTI = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mv-posti-'));
+const postit = () => fs.readdirSync(POSTI).filter((f) => f.endsWith('.eml')).sort().map((f) => fs.readFileSync(path.join(POSTI, f), 'utf8'));
 const KANTA = process.env.TEST_DB_NAME || 'manasvietas_test';
 const mysqlArgs = (extra = []) => ['-h', process.env.TEST_DB_HOST || '127.0.0.1', '-u', process.env.TEST_DB_USER || 'manalas_test',
   '--default-character-set=utf8mb4', ...extra, KANTA];
@@ -74,7 +78,8 @@ kantaAlusta();
 async function palvelin() {
   if (process.env.ORIGIN) return null;
   /* MV_KUVAT_URL: blogikuvat testipalvelimelta (router.php jakaa ne md-kansiosta), ei manalasdungeon.lv:ltä */
-  const p = spawn('php', ['-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')], { stdio: 'ignore', env: { ...process.env, MV_MD_JUURI: MD_JUURI, MV_KUVAT_URL: '/blogi_kuvat/' } });
+  const p = spawn('php', ['-d', 'sendmail_path=' + path.join(__dirname, 'fixtures', 'sendmail.sh'), '-S', `127.0.0.1:${PORTTI}`, '-t', JUURI, path.join(__dirname, 'router.php')],
+    { stdio: 'ignore', env: { ...process.env, MV_MD_JUURI: MD_JUURI, MV_KUVAT_URL: '/blogi_kuvat/', MAIL_DIR: POSTI } });
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(ORIGIN + '/'); if (r.ok) return p; } catch (e) { /* ei vielä */ }
     await new Promise((r) => setTimeout(r, 100));
@@ -109,9 +114,9 @@ async function checkEtusivu(browser) {
       const kieliOk = (h) => (h.includes('/vitrupe/') ? h === 'https://xn--mansviets-7bbf.lv/vitrupe/' + (lang === 'lv' ? '' : lang + '/')
         : (lang === 'lv' ? !h.includes('lang=') : h.includes('lang=' + lang)));
       const okLinkit = r.linkit.every((h) => h.startsWith('https://xn--mansviets-7bbf.lv/') && kieliOk(h));
-      rec('etusivu', `etusivu · ${lang}: 200, h1, kahdeksan osiota merkkeineen, linkit kielen mukaan, kahdeksan nastaa`,
+      rec('etusivu', `etusivu · ${lang}: 200, h1, yhdeksän osiota merkkeineen, linkit kielen mukaan, kahdeksan nastaa`,
         vastaus.status() === 200 && r.lang === lang && r.h1 === 'Manās vietās' && r.osiot.join() === OSIOT.join() &&
-        r.zimes === 8 && r.nastat === 8 && okLinkit && r.nykyinen === lang.toUpperCase(), JSON.stringify(r));
+        r.zimes === 9 && r.nastat === 8 && okLinkit && r.nykyinen === lang.toUpperCase(), JSON.stringify(r));
       rec('etusivu', `etusivu · ${lang}: otsikko ≤ 70, kuvaus 50–200, canonical ja hreflang (lv, en, fi, x-default)`,
         r.title.length <= 70 && r.desc.length >= 50 && r.desc.length <= 200 &&
         r.canonical === 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 'en,fi,lv,x-default',
@@ -227,7 +232,7 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
         /* kertaluonteiset tuloanimaatiot (esim. vieraskirjan kortit) loppuun ennen kontrastimittausta, enintään 3 s */
         await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
@@ -240,7 +245,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -260,7 +265,7 @@ async function checkPalvelin() {
     rec('palvelin', '404: tuntematon osoite antaa 404:n ja oman sivun', e.status === 404 && eT.includes('Šī vieta nav kartē'), String(e.status));
     const s = await fetch(url('/sitemap.xml')); const sT = await s.text();
     const locs = [...sT.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'privatums', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
+    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'raksti', 'privatums', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
       .flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
     rec('palvelin', 'sivukartta: kaikki sivut ja julkaistut blogipäivitykset kolmella kielellä hreflang-linkein (ei luonnosta)', s.status === 200 &&
       locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === odotetut.length * 3, locs.join());
@@ -911,6 +916,124 @@ async function checkVitrupeToiminnot(browser) {
 }
 
 /* ---------- Tietosuojasivu (28.12.2026) ja linkit siihen ---------- */
+/* ---------- Raksti man: yksityinen postikortti (30.12.2026) ---------- */
+async function checkRaksti(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
+  const page = await ctx.newPage();
+  const virheet = virheKuuntelija(page);
+  const kortit = (ehto = "vards LIKE 'Testi%'") => Number(dbQuery(`SELECT COUNT(*) FROM vestules WHERE ${ehto}`));
+  const odota = (ms) => new Promise((r) => setTimeout(r, ms));
+  const laheta = () => Promise.all([page.waitForNavigation(), page.click('.rk-sutit')]);
+  const virheTekstit = () => page.$$eval('.rk-kludas li', (li) => li.map((e) => e.textContent));
+  try {
+    dbQuery("DELETE FROM vestules");
+    /* 1. Lähtösivu valitsee aiheen ja paluulinkin; kartta vain paikkavinkissä */
+    await page.goto(url('/raksti?no=vitrupe', 'en'), { waitUntil: 'load' });
+    const a = await page.evaluate(() => ({ aihe: document.querySelector('input[name=temats]:checked')?.value, h1: document.querySelector('h1')?.textContent,
+      paluu: document.querySelector('.rk__koti')?.href, kartta: document.querySelector('[data-pielikums]').hidden, robots: document.querySelector('meta[name=robots]')?.content,
+      canonical: document.querySelector('link[rel=canonical]')?.href, kv: document.querySelector('.kv a[hreflang=fi]')?.href }));
+    rec('raksti', 'raksti?no=vitrupe · en: aihe valmiiksi, paluu Vitrupeen, kartta piilossa, kielivalitsin säilyttää lähtösivun, ei indeksoida',
+      a.aihe === 'vitrupe' && a.h1 === 'Write to me' && a.paluu === MV + 'vitrupe/en/' && a.kartta && a.robots === 'noindex' && a.canonical === MV + 'raksti?lang=en' &&
+      a.kv === MV + 'raksti?lang=fi&no=vitrupe', JSON.stringify(a));
+    /* 2. Paikkavinkki: kartta näkyviin, nuolinäppäimet asettavat merkin ja lähimmän paikan, Delete poistaa */
+    await page.check('input[name=temats][value=vieta]');
+    await page.focus('.rk-k');
+    await page.keyboard.press('ArrowRight');
+    const k1 = await page.evaluate(() => ({ nak: !document.querySelector('[data-pielikums]').hidden, lat: document.querySelector('input[name=lat]').value,
+      lon: document.querySelector('input[name=lon]').value, t: document.querySelector('#rk-vieta').textContent, atz: !document.querySelector('.rk-k__atz').hasAttribute('hidden') }));
+    await page.keyboard.press('Delete');
+    const k2 = await page.evaluate(() => [document.querySelector('input[name=lat]').value, document.querySelector('#rk-vieta').textContent]);
+    rec('raksti', 'paikkavinkki: kartta näkyy, näppäimistöllä merkki ja lähin paikka, Delete poistaa',
+      k1.nak && k1.atz && /^5[78]\.\d{4}$/.test(k1.lat) && /^2[456]\.\d{4}$/.test(k1.lon) && k1.t.startsWith('Nearest place: ') && k2[0] === '' && k2[1] === 'No place marked.', JSON.stringify([k1, k2]));
+    /* 3. Luonnos: säilyy uudelleenlatauksessa (ei sähköpostia), poisto tyhjentää */
+    await page.fill('#rk-teksts', 'Luonnoksen teksti.');
+    await page.fill('#rk-vards', 'Testi Luonnos');
+    await page.fill('#rk-epasts', 'luonnos@example.test');
+    await odota(600);
+    await page.reload({ waitUntil: 'load' });
+    const l1 = await page.evaluate(() => ({ t: document.querySelector('#rk-teksts').value, n: document.querySelector('#rk-vards').value, e: document.querySelector('#rk-epasts').value,
+      aihe: document.querySelector('input[name=temats]:checked')?.value, mel: !document.querySelector('[data-mel]').hidden,
+      tallessa: localStorage.getItem('mv-raksti-melnraksts') || '' }));
+    await page.click('[data-mel-dz]');
+    const l2 = await page.evaluate(() => [document.querySelector('#rk-teksts').value, localStorage.getItem('mv-raksti-melnraksts')]);
+    rec('raksti', 'luonnos: viesti, nimi ja aihe säilyvät selaimessa (ei sähköpostia), "Poista luonnos" tyhjentää',
+      l1.t === 'Luonnoksen teksti.' && l1.n === 'Testi Luonnos' && l1.e === '' && l1.aihe === 'vieta' && l1.mel && !l1.tallessa.includes('@') && l2[0] === '' && l2[1] === null, JSON.stringify([l1, l2]));
+    /* 4. Vastaustoive tekee sähköpostista pakollisen (selain ja palvelin) */
+    await page.goto(url('/raksti?no=karte', 'fi'), { waitUntil: 'load' });
+    await page.fill('#rk-teksts', 'Haluan vastauksen.');
+    await page.check('input[name=atbilde]');
+    const pakollinen = await page.$eval('#rk-epasts', (i) => i.required);
+    await odota(3100);
+    await page.$eval('#rk-epasts', (i) => { i.required = false; });
+    await laheta();
+    const v4 = await virheTekstit();
+    rec('raksti', 'vastaustoive: sähköposti pakolliseksi; palvelin hylkää ilman osoitetta ja lomake säilyttää tekstin',
+      pakollinen && v4.join() === 'Jotta voin vastata, kirjoita sähköpostiosoitteesi.' && (await page.inputValue('#rk-teksts')) === 'Haluan vastauksen.' && kortit('1') === 0, v4.join());
+    /* 5. Onnistunut lähetys: kanta + posti + 303 → kiitos postileimalla, luonnos pois */
+    await page.fill('#rk-vards', 'Testi Anna');
+    await page.fill('#rk-epasts', 'anna@example.test');
+    await page.check('input[name=temats][value=vieta]');
+    const kb = await page.locator('.rk-k').boundingBox();
+    await page.locator('.rk-k').click({ position: { x: kb.width * 0.24, y: kb.height * 0.42 } });
+    const postiEnnen = postit().length;
+    await odota(3100);
+    await laheta();
+    const kiitos = await page.evaluate(() => ({ url: location.search, h1: document.querySelector('h1')?.textContent, p: document.querySelector('.rk-nos p')?.textContent,
+      leima: !!document.querySelector('.rk-zimogs__d'), luonnos: localStorage.getItem('mv-raksti-melnraksts') }));
+    const rivi = dbQuery("SELECT CONCAT_WS('|', temats, lapa, vieta, lat IS NOT NULL, atbilde, valoda, LENGTH(ip_hash), statuss, pasts) FROM vestules WHERE vards = 'Testi Anna'");
+    const posti = postit().slice(postiEnnen).join('\n');
+    rec('raksti', 'lähetys: 303 → kiitos nimellä ja postileimalla, luonnos poistuu selaimesta',
+      kiitos.url === '?lang=fi&no=karte&nosutits=1' && kiitos.h1 === 'Kiitos, Testi Anna!' && kiitos.p === 'Kortti on matkalla. Vastaan sähköpostiisi.' && kiitos.leima && kiitos.luonnos === null, JSON.stringify(kiitos));
+    rec('raksti', 'lähetys: kortti kantaan (aihe, lähtösivu, lähin paikka, koordinaatit, vastaustoive, kieli, IP vain tiivisteenä, posti lähti)',
+      /^vieta\|karte\|[A-ZĀ-Ž][^|]+\|1\|1\|fi\|64\|jauns\|1$/.test(rivi), rivi);
+    rec('raksti', 'lähetys: posti ylläpitäjälle (aihe otsikossa, Reply-To lähettäjälle, lähtösivu ja kartta, linkki ylläpitoon)',
+      posti.includes('To: yllapito@example.test') && /^Reply-To: .*<anna@example\.test>/m.test(posti) && posti.includes('Temats: Vietas ieteikums') &&
+      posti.includes('Atvērts no lapas: https://xn--mansviets-7bbf.lv/karte') && posti.includes('openstreetmap.org/?mlat=') && posti.includes('https://manalasdungeon.lv/vestules_admin.php'),
+      posti.slice(0, 300));
+    /* 6. Pyyntöraja: toinen kortti heti perään hylätään */
+    await page.goto(url('/raksti'), { waitUntil: 'load' });
+    await page.fill('#rk-teksts', 'Heti perään.');
+    await odota(3100);
+    await laheta();
+    const v6 = await virheTekstit();
+    rec('raksti', 'pyyntöraja: toinen kortti heti perään hylätään ystävällisesti', v6.join() === 'Lūdzu, uzgaidi brīdi pirms nākamās pastkartes.' && kortit('1') === 1, v6.join());
+    /* 7. Kartan ulkopuolinen paikka ei tallennu, aihe muuksi kuin paikkavinkiksi → ei koordinaatteja */
+    dbQuery("UPDATE vestules SET izveidots = izveidots - INTERVAL 5 MINUTE");
+    await page.check('input[name=temats][value=vieta]');
+    await page.$eval('input[name=lat]', (i) => { i.value = '10'; });
+    await page.$eval('input[name=lon]', (i) => { i.value = '24.4'; });
+    await page.fill('#rk-vards', 'Testi Kaukana');
+    await odota(3100);
+    await laheta();
+    const kaukana = dbQuery("SELECT CONCAT_WS('|', vieta, IFNULL(lat, 'null'), lapa) FROM vestules WHERE vards = 'Testi Kaukana'");
+    rec('raksti', 'koordinaatit kartan ulkopuolelta hylätään (kortti tallentuu ilman paikkaa)', kaukana === '|null|', kaukana);
+    /* 8. CSRF ja hunajapurkki */
+    dbQuery("UPDATE vestules SET izveidots = izveidots - INTERVAL 5 MINUTE");
+    await page.goto(url('/raksti'), { waitUntil: 'load' });
+    await page.fill('#rk-teksts', 'CSRF-testi.');
+    await page.fill('#rk-vards', 'Testi Csrf');
+    await page.$eval('input[name=csrf]', (i) => { i.value = 'vaara'; });
+    await odota(3100);
+    await laheta();
+    const v8 = await virheTekstit();
+    await page.goto(url('/raksti'), { waitUntil: 'load' });
+    await page.fill('#rk-teksts', 'Roskaa.');
+    await page.fill('#rk-vards', 'Testi Botti');
+    await page.$eval('input[name=website]', (i) => { i.value = 'https://roska.example'; });
+    await odota(3100);
+    await laheta();
+    const botti = await page.evaluate(() => document.querySelector('h1')?.textContent);
+    rec('raksti', 'CSRF: väärä tunnus hylätään; hunajapurkki: botti saa kiitoksen, mitään ei tallennu',
+      v8.join() === 'Sesijas kļūda. Lūdzu, mēģini vēlreiz.' && botti === 'Paldies!' && kortit("vards IN ('Testi Csrf', 'Testi Botti')") === 0, `${v8.join()} / ${botti}`);
+    rec('raksti', 'Raksti man: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('raksti', 'Raksti man', false, e.message.split('\n')[0]);
+  } finally {
+    try { dbQuery("DELETE FROM vestules"); } catch (e) { /* ei kantaa */ }
+    await ctx.close();
+  }
+}
+
 async function checkPrivatums(browser) {
   const ctx = await browser.newContext({ viewport: CFG.viewports.tietokone });
   const page = await ctx.newPage();
@@ -930,11 +1053,11 @@ async function checkPrivatums(browser) {
         koti: document.querySelector('.pr__koti')?.href,
       }));
       const ok = v.status() === 200 && r.h1 === h1[lang] && r.title === h1[lang] + ' — Manās vietās' && r.lang === lang &&
-        r.canonical === MV + 'privatums' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 4 && r.osiot === 7 &&
-        r.rivit[0] === 'PHPSESSID' && r.rivit[1] === 'md-pj-malja, md-pj-aalto' && r.rivit.length === 3 &&
+        r.canonical === MV + 'privatums' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 4 && r.osiot === 8 &&
+        r.rivit[0] === 'PHPSESSID' && r.rivit[1] === 'mv-raksti-melnraksts' && r.rivit[2] === 'md-pj-malja, md-pj-aalto' && r.rivit.length === 4 &&
         r.teksti.includes('marko.nakari(at)inbox.lv') && !/@gmail|@inbox\.lv/.test(r.teksti) && r.teksti.includes('dvi.gov.lv') &&
         r.alue === '0' && r.koti === MV + (lang === 'lv' ? '' : '?lang=' + lang);
-      rec('tietosuoja', `/privatums · ${lang}: otsikko, canonical, osiot (vieraskirja, Google Maps, lokit), tallennustaulukko, yhteys ilman @-osoitetta`, ok, JSON.stringify({ ...r, teksti: r.teksti.length }));
+      rec('tietosuoja', `/privatums · ${lang}: otsikko, canonical, osiot (vieraskirja, postikortti, Google Maps, lokit), tallennustaulukko, yhteys ilman @-osoitetta`, ok, JSON.stringify({ ...r, teksti: r.teksti.length }));
     }
     /* sivuston käyttämä selaintallennus vastaa selostetta: blogi ei enää tallenna mitään */
     await page.goto(url('/blogi'), { waitUntil: 'load' });
@@ -947,6 +1070,15 @@ async function checkPrivatums(browser) {
       if (!l.includes(MV + 'privatums?lang=fi')) linkit.push(polku + ': ' + l.join());
     }
     rec('tietosuoja', 'etusivun, alasivujen ja Vitrupen alatunnisteissa linkki tietosuojasivulle samalla kielellä', linkit.length === 0, linkit.join(' | '));
+    /* Raksti man -linkki alatunnisteissa kertoo lähtösivun (?no=…) */
+    const rk = [];
+    for (const [polku, odotettu] of [['/joga', 'raksti?lang=fi&no=joga'], ['/blogi/1-marraskuinen-aamu', 'raksti?lang=fi&no=zina-1'], ['/viesu_gramata', 'raksti?lang=fi&no=viesu_gramata'],
+      ['/vitrupe/', 'raksti?no=vitrupe&lang=fi']]) {
+      await page.goto(url(polku, 'fi'), { waitUntil: 'load' });
+      const l = await page.$$eval('footer a', (as) => as.map((a) => a.href));
+      if (!l.includes(MV + odotettu)) rk.push(polku + ': ' + l.filter((h) => h.includes('raksti')).join());
+    }
+    rec('raksti', 'alasivujen ja Vitrupen alatunnisteissa Raksti man -linkki lähtösivun kanssa (no=…)', rk.length === 0, rk.join(' | '));
     rec('tietosuoja', 'tietosuojasivu: ei JS-virheitä, CSP-rikkeitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('tietosuoja', 'tietosuojasivu', false, e.message.split('\n')[0]);
@@ -970,7 +1102,7 @@ async function checkKatko() {
     }
     const s = await fetch(KO + '/sitemap.xml');
     const n = ((await s.text()).match(/<loc>/g) || []).length;
-    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 27, `${s.status} ${n}`);
+    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 30, `${s.status} ${n}`);
   } catch (e) {
     rec('katko', 'katko', false, e.message);
   } finally { p.kill(); }
@@ -987,6 +1119,7 @@ async function checkKatko() {
     console.log('JOOGA'); await checkJoga(browser); await checkPranajama(browser); await checkPranajamaIlta(browser); await checkPranajamaAani(browser);
     console.log('VIDZEME JA KARTTA'); await checkSaakaaviot(browser); await checkKarttaSivu(browser); await checkRevontulet(browser);
     console.log('TIETOSUOJA'); await checkPrivatums(browser);
+    console.log('RAKSTI MAN'); await checkRaksti(browser);
     console.log('VITRUPE'); await checkVitrupeSivut(browser); await checkVitrupeToiminnot(browser);
     console.log('BLOGI JA VIERASKIRJA'); await checkBlogi(browser); await checkZina(browser); await checkCelojums(browser); await checkRss(); await checkVieraskirja(browser); await checkKatko();
     console.log('PALVELIN'); await checkPalvelin();
@@ -997,5 +1130,6 @@ async function checkKatko() {
   const ok = tulokset.filter((t) => t.ok).length;
   console.log(`\n${ok}/${tulokset.length} läpi · ${Math.round((Date.now() - alku) / 1000)} s`);
   fs.rmSync(MD_JUURI, { recursive: true, force: true });
+  fs.rmSync(POSTI, { recursive: true, force: true });
   process.exit(ok === tulokset.length && tulokset.length > 0 ? 0 : 1);
 })();

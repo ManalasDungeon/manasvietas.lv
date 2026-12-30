@@ -2,13 +2,13 @@
 /**
  * Privātums / Privacy / Tietosuoja — manāsvietās.lv:n oma tietosuojaseloste (28.12.2026).
  * Sivusto ei kerää kävijätilastoja eikä käytä analytiikkaa tai seurantaevästeitä. Henkilötietoja käsitellään
- * vain vieraskirjassa; lisäksi Vitrupen Google Maps -kartta ja palvelinlokit. Päivitä PR_PAIVITETTY, kun sisältö muuttuu.
+ * vain vieraskirjassa ja Raksti man -postikorteissa (30.12.); lisäksi Vitrupen Google Maps -kartta ja palvelinlokit. Päivitä PR_PAIVITETTY, kun sisältö muuttuu.
  */
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/zimes.php';
 
 $lang = site_lang();
-const PR_PAIVITETTY = '2026-12-28';
+const PR_PAIVITETTY = '2026-12-30';
 $YHTEYS = 'marko.nakari(at)inbox.lv';
 
 $TT = [
@@ -16,7 +16,7 @@ $TT = [
         'title' => 'Privātums — Manās vietās',
         'desc'  => 'Kādus datus vietne Manās vietās apstrādā un kāpēc. Bez apmeklējumu statistikas, analītikas un izsekošanas sīkdatnēm.',
         'h1'    => 'Privātums',
-        'lead'  => 'Manās vietās ir personīga vietne. Tā neskaita apmeklētājus, neizmanto analītiku, reklāmas vai izsekošanas sīkdatnes, un fonti un skripti tiek ielādēti tikai no pašas vietnes. Personas dati tiek apstrādāti tikai tad, ja rakstāt viesu grāmatā.',
+        'lead'  => 'Manās vietās ir personīga vietne. Tā neskaita apmeklētājus, neizmanto analītiku, reklāmas vai izsekošanas sīkdatnes, un fonti un skripti tiek ielādēti tikai no pašas vietnes. Personas dati tiek apstrādāti tikai tad, ja rakstāt viesu grāmatā vai sūtāt man pastkarti.',
         'atj'   => 'Atjaunināts',
         'koti'  => 'Manās vietās',
         'osiot' => [
@@ -27,6 +27,11 @@ $TT = [
                 'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un, ja to norādāt, pakalpojuma veids un saite. Ieraksts tiek publicēts tikai pēc tam, kad esmu to apstiprinājis, un par jaunu ierakstu saņemu e-pastu ar tā saturu. Ieraksti tiek glabāti datubāzē tajā pašā serverī, līdz tos izdzēšu vai jūs lūdzat tos dzēst.',
                 'Surogātpasta aizsardzībai kopā ar ierakstu uz 24 stundām tiek saglabāts jūsu IP adreses jaucējkods. Tas tiek aprēķināts ar slepenu atslēgu, tāpēc no tā nevar atjaunot IP adresi, un pēc tam tas tiek dzēsts.',
                 'Juridiskais pamats ir jūsu piekrišana (ierakstu nosūtāt brīvprātīgi) un, surogātpasta aizsardzībai, leģitīmās intereses. Ja vēlaties, lai ieraksts tiktu labots vai dzēsts, rakstiet man.',
+            ]],
+            ['Raksti man (pastkarte)', [
+                'Pastkartē tiek saglabāts temats, ziņa, lapa, no kuras to atvērāt, un, ja tos norādāt, jūsu vārds, e-pasts, vēlme saņemt atbildi un kartē atzīmētā vieta (koordinātas un tuvākā apdzīvotā vieta). Pastkarte netiek publicēta: es to saņemu e-pastā, un tā tiek glabāta datubāzē tajā pašā serverī, lai neviena ziņa nepazustu. Pastkartes tiek dzēstas automātiski pēc 12 mēnešiem, agrāk — ja tās izdzēšu es vai to lūdzat jūs.',
+                'Surogātpasta aizsardzībai uz 24 stundām tiek saglabāts IP adreses jaucējkods, tāpat kā viesu grāmatā. Nepabeigtu pastkarti (ziņu, vārdu, tematu un vietu, bet ne e-pastu) jūsu pārlūks glabā jūsu ierīcē, līdz to nosūtāt vai izdzēšat; tā netiek sūtīta uz serveri.',
+                'Juridiskais pamats ir jūsu piekrišana (pastkarti nosūtāt brīvprātīgi) un, surogātpasta aizsardzībai, leģitīmās intereses.',
             ]],
             ['Attēli no manalasdungeon.lv', [
                 'Ziņu attēli tiek ielādēti no manalasdungeon.lv — manas otras vietnes tajā pašā serverī. Tā ir tā pati pārzine persona, un papildus parastajiem servera žurnāliem dati netiek vākti.',
@@ -41,7 +46,8 @@ $TT = [
         'kraj_h'  => 'Sīkdatnes un pārlūka krātuve',
         'kraj_th' => ['Nosaukums', 'Mērķis', 'Glabāšanas laiks'],
         'kraj'    => [
-            ['PHPSESSID', 'Viesu grāmatas veidlapas aizsardzība; tikai viesu grāmatas lapā, nepieciešama', 'līdz pārlūka aizvēršanai'],
+            ['PHPSESSID', 'Viesu grāmatas un pastkartes veidlapas aizsardzība; tikai šajās lapās, nepieciešama', 'līdz pārlūka aizvēršanai'],
+            ['mv-raksti-melnraksts', 'Nepabeigta pastkarte (bez e-pasta); pārlūka krātuve, nav sīkdatne', 'līdz nosūtīšanai vai dzēšanai'],
             ['md-pj-malja, md-pj-aalto', 'Prānājāmas skaņas iestatījumi (dziedošā bļoda, vilnis); pārlūka krātuvē, nevis sīkdatne', 'līdz izdzēšanai'],
             ['Google sīkdatnes', 'Iestata Google, ja Vitrupes karte tiek ielādēta', 'saskaņā ar Google politiku'],
         ],
@@ -52,7 +58,7 @@ $TT = [
         'title' => 'Privacy — Manās vietās',
         'desc'  => 'What data the Manās vietās site processes and why. No visitor statistics, analytics or tracking cookies.',
         'h1'    => 'Privacy',
-        'lead'  => 'Manās vietās is a personal website. It does not count visitors and uses no analytics, ads or tracking cookies, and its fonts and scripts load only from the site itself. Personal data is processed only if you write in the guestbook.',
+        'lead'  => 'Manās vietās is a personal website. It does not count visitors and uses no analytics, ads or tracking cookies, and its fonts and scripts load only from the site itself. Personal data is processed only if you write in the guestbook or send me a postcard.',
         'atj'   => 'Updated',
         'koti'  => 'Manās vietās',
         'osiot' => [
@@ -63,6 +69,11 @@ $TT = [
                 'The guestbook stores your name, your message and, if you give them, the type of service and a link. An entry is published only after I approve it, and I receive an email with its content when a new entry arrives. Entries are kept in a database on the same server until I delete them or you ask me to.',
                 'For spam protection, a hash of your IP address is stored with the entry for 24 hours. It is calculated with a secret key, so the IP address cannot be recovered from it, and it is deleted afterwards.',
                 'The legal basis is your consent (you send the entry voluntarily) and, for spam protection, legitimate interest. If you would like your entry corrected or deleted, write to me.',
+            ]],
+            ['Write to me (postcard)', [
+                'A postcard stores the topic, the message, the page you opened it from and, if you give them, your name, email address, whether you want a reply and the place you marked on the map (coordinates and the nearest town). Postcards are not published: I receive them by email, and they are kept in a database on the same server so that no message gets lost. Postcards are deleted automatically after 12 months, or earlier if I delete them or you ask me to.',
+                'To prevent spam, a hash of your IP address is kept for 24 hours, as in the guestbook. An unfinished postcard (message, name, topic and place, but not the email address) is kept by your browser on your device until you send or delete it; it is not sent to the server.',
+                'The legal basis is your consent (you send the postcard voluntarily) and, for spam prevention, legitimate interests.',
             ]],
             ['Images from manalasdungeon.lv', [
                 'The images in the news posts load from manalasdungeon.lv — my other website on the same server. The controller is the same, and no data is collected beyond the usual server logs.',
@@ -77,7 +88,8 @@ $TT = [
         'kraj_h'  => 'Cookies and browser storage',
         'kraj_th' => ['Name', 'Purpose', 'Kept for'],
         'kraj'    => [
-            ['PHPSESSID', 'Protects the guestbook form; only on the guestbook page, necessary', 'until the browser closes'],
+            ['PHPSESSID', 'Protects the guestbook and postcard forms; only on those pages, necessary', 'until the browser closes'],
+            ['mv-raksti-melnraksts', 'Unfinished postcard (without the email address); browser storage, not a cookie', 'until sent or deleted'],
             ['md-pj-malja, md-pj-aalto', 'Pranayama sound settings (singing bowl, wave); browser storage, not a cookie', 'until deleted'],
             ['Google cookies', 'Set by Google if the Vitrupe map loads', 'under Google’s policy'],
         ],
@@ -88,7 +100,7 @@ $TT = [
         'title' => 'Tietosuoja — Manās vietās',
         'desc'  => 'Mitä tietoja Manās vietās -sivusto käsittelee ja miksi. Ei kävijätilastoja, analytiikkaa eikä seurantaevästeitä.',
         'h1'    => 'Tietosuoja',
-        'lead'  => 'Manās vietās on henkilökohtainen sivusto. Se ei laske kävijöitä eikä käytä analytiikkaa, mainoksia tai seurantaevästeitä, ja fontit ja skriptit ladataan vain sivustolta itseltään. Henkilötietoja käsitellään vain, jos kirjoitat vieraskirjaan.',
+        'lead'  => 'Manās vietās on henkilökohtainen sivusto. Se ei laske kävijöitä eikä käytä analytiikkaa, mainoksia tai seurantaevästeitä, ja fontit ja skriptit ladataan vain sivustolta itseltään. Henkilötietoja käsitellään vain, jos kirjoitat vieraskirjaan tai lähetät minulle postikortin.',
         'atj'   => 'Päivitetty',
         'koti'  => 'Manās vietās',
         'osiot' => [
@@ -99,6 +111,11 @@ $TT = [
                 'Vieraskirjaan tallennetaan nimesi, viestisi ja, jos annat ne, palvelun tyyppi ja linkki. Merkintä julkaistaan vasta, kun olen hyväksynyt sen, ja uudesta merkinnästä tulee minulle sähköposti, jossa on sen sisältö. Merkinnät säilytetään tietokannassa samalla palvelimella, kunnes poistan ne tai pyydät niiden poistamista.',
                 'Roskapostin estämiseksi merkinnän yhteyteen tallennetaan 24 tunniksi IP-osoitteesi tiiviste. Se lasketaan salaisella avaimella, joten IP-osoitetta ei voi palauttaa siitä, ja se poistetaan sen jälkeen.',
                 'Oikeusperuste on suostumuksesi (lähetät merkinnän vapaaehtoisesti) ja roskapostin estossa oikeutettu etu. Jos haluat merkintäsi korjattavan tai poistettavan, kirjoita minulle.',
+            ]],
+            ['Kirjoita minulle (postikortti)', [
+                'Postikorttiin tallentuu aihe, viesti, sivu, jolta avasit sen, sekä antamasi nimi, sähköposti, vastaustoive ja kartalle merkitsemäsi paikka (koordinaatit ja lähin paikkakunta). Korttia ei julkaista: saan sen sähköpostina, ja se säilytetään tietokannassa samalla palvelimella, ettei yksikään viesti katoa. Kortit poistuvat automaattisesti 12 kuukauden jälkeen, aiemmin jos poistan ne tai pyydät sitä.',
+                'Roskapostin estämiseksi IP-osoitteen tiiviste säilytetään 24 tuntia kuten vieraskirjassa. Keskeneräisen kortin (viestin, nimen, aiheen ja paikan, ei sähköpostia) selaimesi säilyttää laitteellasi, kunnes lähetät tai poistat sen; sitä ei lähetetä palvelimelle.',
+                'Oikeusperuste on suostumuksesi (lähetät kortin vapaaehtoisesti) ja roskapostin estämisessä oikeutettu etu.',
             ]],
             ['Kuvat manalasdungeon.lv:ltä', [
                 'Uutisten kuvat ladataan manalasdungeon.lv:ltä — toiselta sivustoltani samalla palvelimella. Rekisterinpitäjä on sama, eikä tavallisten palvelinlokien lisäksi kerätä tietoja.',
@@ -113,7 +130,8 @@ $TT = [
         'kraj_h'  => 'Evästeet ja selaimen tallennustila',
         'kraj_th' => ['Nimi', 'Tarkoitus', 'Säilytysaika'],
         'kraj'    => [
-            ['PHPSESSID', 'Vieraskirjan lomakkeen suojaus; vain vieraskirjan sivulla, välttämätön', 'kunnes selain suljetaan'],
+            ['PHPSESSID', 'Vieraskirjan ja postikortin lomakkeiden suojaus; vain niillä sivuilla, välttämätön', 'kunnes selain suljetaan'],
+            ['mv-raksti-melnraksts', 'Keskeneräinen postikortti (ilman sähköpostia); selaimen tallennustila, ei eväste', 'kunnes lähetetään tai poistetaan'],
             ['md-pj-malja, md-pj-aalto', 'Pranayaman ääniasetukset (äänimalja, aalto); selaimen tallennustila, ei eväste', 'kunnes poistetaan'],
             ['Googlen evästeet', 'Google asettaa, jos Vitrupen kartta latautuu', 'Googlen käytännön mukaan'],
         ],

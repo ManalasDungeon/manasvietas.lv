@@ -73,15 +73,30 @@ function alatunniste(string $lang, string $muunnelma = 'tumss', string $luokka =
     $vuosi = (int) date('Y');
     $tyo = ['lv' => 'Darbs un portfolio', 'en' => 'Work and portfolio', 'fi' => 'Työ ja portfolio'][$lang] ?? '';
     $pr  = ['lv' => 'Privātums', 'en' => 'Privacy', 'fi' => 'Tietosuoja'][$lang] ?? '';
+    $rk  = ['lv' => 'Raksti man', 'en' => 'Write to me', 'fi' => 'Kirjoita minulle'][$lang] ?? '';
+    /* Raksti man -linkki kertoo lähtösivun (?no=…): kutsuvan sivun tiedostonimi, uutiselle myös id */
+    $kutsuja = basename((string) (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]['file'] ?? ''), '.php');
+    $no = $kutsuja === 'zina' && ctype_digit((string) ($_GET['id'] ?? '')) ? 'zina-' . $_GET['id'] : $kutsuja;
     $rivi = zime_svg('saule', 'mvf__z') . '&copy; 2026' . ($vuosi > 2026 ? '–' . $vuosi : '')
           . ' Marko Nakari · <a href="' . h(lapa_url('', $lang)) . '">' . h(SITE_NAME) . '</a>'
           . ' · ' . h($tyo) . ': <a href="' . h(md_url('', $lang)) . '">manalasdungeon.lv</a>'
+          . ' · <a href="' . h(raksti_url($lang, $no)) . '">' . h($rk) . '</a>'
           . ' · <a href="' . h(lapa_url('privatums', $lang)) . '">' . h($pr) . '</a>';
     foreach ($lisa as [$u, $t]) {
         $rivi .= ' · <a href="' . h($u) . '">' . h($t) . '</a>';
     }
     return '<footer class="mvf mvf--tumss' . ($luokka !== '' ? ' ' . h($luokka) : '') . '">'
          . $sisalto . '<p class="mvf__copy">' . $rivi . '</p></footer>';
+}
+
+/** Raksti man -sivun osoite lähtösivun tunnisteella (includes/vestules.php VESTULES_LAPAS; tuntematon jätetään pois). */
+function raksti_url(string $lang, string $no = ''): string
+{
+    $url = lapa_url('raksti', $lang);
+    if ($no === '' || !preg_match('/^[a-z_]{2,20}(-[0-9]{1,7})?$/', $no)) {
+        return $url;
+    }
+    return $url . (str_contains($url, '?') ? '&' : '?') . 'no=' . rawurlencode($no);
 }
 
 /**

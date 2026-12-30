@@ -47,6 +47,11 @@ function mv_osiot(): array
          'kuvaus' => ['lv' => 'Atstāj sveicienu vai iesaki vietu Vidzemē.',
                       'en' => 'Leave a greeting or suggest a place in Vidzeme.',
                       'fi' => 'Jätä terveiset tai ehdota paikkaa Vidzemessä.']],
+        ['id' => 'raksti', 'ryhma' => 'zinas', 'zime' => 'zalktis', 'url' => ['raksti', 'mv'],
+         'nimi' => ['lv' => 'Raksti man', 'en' => 'Write to me', 'fi' => 'Kirjoita minulle'],
+         'kuvaus' => ['lv' => 'Privāta pastkarte: vietas ieteikums, jautājums vai kļūda vietnē.',
+                      'en' => 'A private postcard: a place tip, a question or a mistake on the site.',
+                      'fi' => 'Yksityinen postikortti: paikkavinkki, kysymys tai virhe sivulla.']],
     ];
 }
 

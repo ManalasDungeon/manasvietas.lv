@@ -23,6 +23,7 @@
           <a href="<?= e(lurl('kuvat3.php')) ?>"><?= t('footer.p_g3') ?></a>
           <a href="https://xn--mansviets-7bbf.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>"><?= t('footer.p_guestbook') ?></a>
           <a href="<?= e(mv_url('celojums', $lang)) ?>">Ceļojums pa Latviju</a>
+          <a href="https://xn--mansviets-7bbf.lv/raksti?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>"><?= ['lv' => 'Raksti man', 'en' => 'Write to me', 'fi' => 'Kirjoita minulle'][$lang] ?? 'Raksti man' ?></a>
           <a href="<?= e(mv_url('privatums', $lang)) ?>"><?= t('footer.p_privacy') ?></a>
         </div>
       </div>

@@ -20,6 +20,7 @@ polkuun täällä. Kumpikin sivusto on samalla palvelintilillä.
 | `/blogi`, `/blogi/ID-otsikko` | `blogi.php`, `zina.php` | Uutiset, kuukausiarkisto, uutisten omat sivut |
 | `/celojums` | `celojums.php` | Matkablogi |
 | `/viesu_gramata` | `viesu_gramata.php` | Moderoitu vieraskirja |
+| `/raksti` | `raksti.php` | Raksti man: yksityinen postikortti (aihe, lähtösivu `?no=`, paikkavinkki kartalta, vastaustoive, luonnos selaimessa); kantaan `vestules` + sähköposti, ylläpito manalasdungeon.lv/vestules_admin.php |
 | `/rss` | `rss.php` | Uutisten RSS-syöte |
 | `/privatums` | `privatums.php` | Tietosuoja |
 
