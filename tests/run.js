@@ -933,7 +933,7 @@ async function checkRaksti(browser) {
       paluu: document.querySelector('.rk__koti')?.href, kartta: document.querySelector('[data-pielikums]').hidden, robots: document.querySelector('meta[name=robots]')?.content,
       canonical: document.querySelector('link[rel=canonical]')?.href, kv: document.querySelector('.kv a[hreflang=fi]')?.href }));
     rec('raksti', 'raksti?no=vitrupe · en: aihe valmiiksi, paluu Vitrupeen, kartta piilossa, kielivalitsin säilyttää lähtösivun, ei indeksoida',
-      a.aihe === 'vitrupe' && a.h1 === 'Write to me' && a.paluu === MV + 'vitrupe/en/' && a.kartta && a.robots === 'noindex' && a.canonical === MV + 'raksti?lang=en' &&
+      a.aihe === 'vitrupe' && a.h1 === 'A few lines to me' && a.paluu === MV + 'vitrupe/en/' && a.kartta && a.robots === 'noindex' && a.canonical === MV + 'raksti?lang=en' &&
       a.kv === MV + 'raksti?lang=fi&no=vitrupe', JSON.stringify(a));
     /* 2. Paikkavinkki: kartta näkyviin, nuolinäppäimet asettavat merkin ja lähimmän paikan, Delete poistaa */
     await page.check('input[name=temats][value=vieta]');
@@ -986,8 +986,9 @@ async function checkRaksti(browser) {
       kiitos.url === '?lang=fi&no=karte&nosutits=1' && kiitos.h1 === 'Kiitos, Testi Anna!' && kiitos.p === 'Kortti on matkalla. Vastaan sähköpostiisi.' && kiitos.leima && kiitos.luonnos === null, JSON.stringify(kiitos));
     rec('raksti', 'lähetys: kortti kantaan (aihe, lähtösivu, lähin paikka, koordinaatit, vastaustoive, kieli, IP vain tiivisteenä, posti lähti)',
       /^vieta\|karte\|[A-ZĀ-Ž][^|]+\|1\|1\|fi\|64\|jauns\|1$/.test(rivi), rivi);
-    rec('raksti', 'lähetys: posti ylläpitäjälle (aihe otsikossa, Reply-To lähettäjälle, lähtösivu ja kartta, linkki ylläpitoon)',
-      posti.includes('To: yllapito@example.test') && /^Reply-To: .*<anna@example\.test>/m.test(posti) && posti.includes('Temats: Vietas ieteikums') &&
+    const otsakkeet = posti.split(/\r?\n\r?\n/)[0];
+    rec('raksti', 'lähetys: posti ylläpitäjälle (aihe otsikossa, Reply-To lähettäjälle, lähtösivu ja kartta, linkki ylläpitoon, otsakkeet ASCII:na)',
+      posti.includes('To: yllapito@example.test') && /^From: =\?UTF-8\?B\?[A-Za-z0-9+\/=]+\?= <noreply@manalasdungeon\.lv>/m.test(otsakkeet) && !/[^\x00-\x7F]/.test(otsakkeet) && /^Reply-To: .*<anna@example\.test>/m.test(posti) && posti.includes('Temats: Vietas ieteikums') &&
       posti.includes('Atvērts no lapas: https://xn--mansviets-7bbf.lv/karte') && posti.includes('openstreetmap.org/?mlat=') && posti.includes('https://manalasdungeon.lv/vestules_admin.php'),
       posti.slice(0, 300));
     /* 6. Pyyntöraja: toinen kortti heti perään hylätään */

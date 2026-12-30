@@ -7,7 +7,8 @@
 .rk__koti{font-weight:500; text-decoration:none; padding:6px 0}
 .rk__koti:hover{text-decoration:underline}
 .rk__galds{flex:1}
-.rk__h1{font:400 clamp(2.1rem, 6vw, 3rem)/1.1 var(--virsraksts); margin:.35em 0 .3em}
+/* Otsikko lempeänä: käsialamainen Alegreya-kursiivi (kartan nimien fontti) raskaan Young Serifin sijaan */
+.rk__h1{font:italic 500 clamp(2.2rem, 6.4vw, 3.3rem)/1.1 var(--karte-nosaukums); color:var(--karmins); margin:.35em 0 .25em; letter-spacing:.005em}
 .rk__ievads{font-size:1.12rem; max-width:40em; margin:0 0 1.6em; color:var(--tinte)}
 .rk__ievads a{font-weight:500}
 
@@ -15,6 +16,10 @@
 .rk-kartite{position:relative; display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:0 clamp(22px, 3.5vw, 44px);
   background:var(--paperis); padding:clamp(20px, 3.4vw, 38px); border-radius:3px;
   box-shadow:0 1px 0 rgba(29, 43, 45, .08), 0 14px 34px -14px rgba(29, 43, 45, .35)}
+/* Himmeä logomerkki (nasta + Auseklis) kortin taustalla; sisältö sen päällä */
+.rk-kartite::before{content:""; position:absolute; z-index:0; left:50%; top:clamp(40px, 6vw, 70px); width:min(40%, 300px); aspect-ratio:100 / 120;
+  transform:translateX(-50%) rotate(-8deg); background:url("images/logo/logo-merkki.svg") center / contain no-repeat; opacity:.07; pointer-events:none}
+.rk-kartite > *{position:relative; z-index:1}
 .rk-kartite__teksts{display:flex; flex-direction:column; min-width:0}
 .rk-kartite__adrese{position:relative; min-width:0; padding-left:clamp(22px, 3.5vw, 44px); border-left:1px solid var(--rinda); display:flex; flex-direction:column}
 
@@ -96,6 +101,8 @@
 .rk-nos__kartite{position:relative; display:block; overflow:hidden; height:210px; background:var(--paperis); border-radius:3px; margin:0 auto 28px; max-width:26rem;
   box-shadow:0 14px 34px -14px rgba(29, 43, 45, .35); animation:rk-lahtee 1.1s cubic-bezier(.2, .7, .2, 1) .9s both}
 .rk-nos__kartite .rk-marka{top:22px; right:24px}
+.rk-nos__kartite::before{content:""; position:absolute; left:26%; top:50%; width:120px; aspect-ratio:100 / 120; transform:translate(-50%, -50%) rotate(-8deg);
+  background:url("images/logo/logo-merkki.svg") center / contain no-repeat; opacity:.08}
 .rk-nos__rindas{position:absolute; left:28px; right:150px; top:70px; display:flex; flex-direction:column; gap:26px}
 .rk-nos__rindas span{border-bottom:1px solid var(--rinda)}
 .rk-zimogs{position:absolute; top:34px; right:72px; width:112px; height:112px; border:2.5px solid var(--zimogs); border-radius:50%; color:var(--zimogs);
@@ -108,7 +115,7 @@
 .rk-zimogs__v{font:400 .8rem/1 var(--virsraksts); letter-spacing:.08em}
 @keyframes rk-leima{from{opacity:0; transform:rotate(-14deg) scale(1.7)} to{opacity:1; transform:rotate(-14deg) scale(1)}}
 @keyframes rk-lahtee{from{transform:none} 60%{transform:translateY(-6px) rotate(-1.5deg)} to{transform:translateY(-3px) rotate(-1deg)}}
-.rk-nos h1{font:400 clamp(1.9rem, 6vw, 2.6rem)/1.15 var(--virsraksts); margin:0 0 .3em}
+.rk-nos h1{font:italic 500 clamp(2rem, 6.2vw, 2.8rem)/1.15 var(--karte-nosaukums); color:var(--karmins); margin:0 0 .3em}
 .rk-nos p{font-size:1.12rem; margin:0 0 .6em}
 .rk-nos__saites a{display:inline-block; padding:4px 0; font-weight:500}
 
@@ -131,5 +138,6 @@
   .rk-zimogs{right:56px; width:100px; height:100px}
   .rk-zimogs::after{width:60px; right:-60px}
   .rk-nos__rindas{right:120px}
+  .rk-kartite::before{top:120px; width:62%}
 }
 @media print{.rk{background:#fff} .rk-kartite{box-shadow:none; border:1px solid #999} .rk__yla .kv, .rk-sutit, .rk-mel{display:none}}

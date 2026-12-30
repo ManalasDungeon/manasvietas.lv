@@ -251,7 +251,8 @@ function vestules_saglabat(array $v, string $lapa, string $lang, string $ipHash)
                 $v['vieta'], $v['lat'], $v['lon'], $v['lat'], $v['lon'], $v['lat'], $v['lon']);
         }
         $teksts .= "\n{$v['teksts']}\n\n—\nVisas pastkartes: " . MD_URL . "vestules_admin.php\n";
-        $galvenes  = 'From: Manās vietās <' . VESTULES_NO . ">\r\n";
+        /* Lähettäjän nimi RFC 2047 -koodattuna: raakana UTF-8:na ā näkyi postiohjelmissa muodossa "ManÄ s" (30.12.) */
+        $galvenes  = 'From: ' . vestules_galvene(SITE_NAME) . ' <' . VESTULES_NO . ">\r\n";
         if ($v['epasts'] !== '') {
             $galvenes .= 'Reply-To: ' . ($v['vards'] !== '' ? vestules_galvene($v['vards']) . ' ' : '') . '<' . $v['epasts'] . ">\r\n";
         }

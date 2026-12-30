@@ -1,6 +1,8 @@
 <?php
 /**
  * Raksti man / Write to me / Kirjoita minulle — yksityinen postikortti ylläpitäjälle (30.12.2026).
+ * Otsikko lempeämpänä (Manan toive 30.12.): Pāris rindiņas man / A few lines to me / Muutama rivi minulle;
+ * linkkien nimi pysyy toimintona (Raksti man). Kortin taustalla himmeä logomerkki (raksti.css).
  *
  * Kortti ei julkaista: se tallentuu kantaan (taulu vestules) ja lähtee sähköpostina (includes/vestules.php).
  * Aihe valitaan napeista; lähtösivu tulee ?no=…-parametrista (alatunnisteiden linkit) ja valitsee aiheen valmiiksi.
@@ -22,9 +24,9 @@ $lapa = vestules_lapa($_POST['no'] ?? $_GET['no'] ?? null);
 
 $TT = [
     'lv' => [
-        'title'   => 'Raksti man — Manās vietās',
+        'title'   => 'Pāris rindiņas man — Manās vietās',
         'desc'    => 'Privāta pastkarte Markam: vietas ieteikums Vidzemē, jautājums par Vitrupi vai ceļu, joga vai kļūda vietnē. Pastkarte netiek publicēta.',
-        'h1'      => 'Raksti man',
+        'h1'      => 'Pāris rindiņas man',
         'lead'    => 'Pastkarte nonāk tikai pie manis un netiek publicēta. Ja vēlies, lai sveiciens būtu redzams visiem, raksti %s.',
         'lead_gb' => 'viesu grāmatā',
         'koti'    => 'Manās vietās',
@@ -68,9 +70,9 @@ $TT = [
         'loc'     => 'lv_LV',
     ],
     'en' => [
-        'title'   => 'Write to me — Manās vietās',
+        'title'   => 'A few lines to me — Manās vietās',
         'desc'    => 'A private postcard to Marko: a place tip in Vidzeme, a question about Vitrupe or the route, yoga or a mistake on the site. Postcards are not published.',
-        'h1'      => 'Write to me',
+        'h1'      => 'A few lines to me',
         'lead'    => 'The postcard reaches only me and is not published. If you would like everyone to see your greeting, write in the %s.',
         'lead_gb' => 'guestbook',
         'koti'    => 'Manās vietās',
@@ -114,9 +116,9 @@ $TT = [
         'loc'     => 'en_US',
     ],
     'fi' => [
-        'title'   => 'Kirjoita minulle — Manās vietās',
+        'title'   => 'Muutama rivi minulle — Manās vietās',
         'desc'    => 'Yksityinen postikortti Markolle: paikkavinkki Vidzemestä, kysymys Vitrupesta tai reitistä, jooga tai virhe sivulla. Kortteja ei julkaista.',
-        'h1'      => 'Kirjoita minulle',
+        'h1'      => 'Muutama rivi minulle',
         'lead'    => 'Postikortti tulee vain minulle eikä sitä julkaista. Jos haluat terveisten näkyvän kaikille, kirjoita %s.',
         'lead_gb' => 'vieraskirjaan',
         'koti'    => 'Manās vietās',
