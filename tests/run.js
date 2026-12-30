@@ -984,6 +984,24 @@ async function checkRaksti(browser) {
     const posti = postit().slice(postiEnnen).join('\n');
     rec('raksti', 'lähetys: 303 → kiitos nimellä ja postileimalla, luonnos poistuu selaimesta',
       kiitos.url === '?lang=fi&no=karte&nosutits=1' && kiitos.h1 === 'Kiitos, Testi Anna!' && kiitos.p === 'Kortti on matkalla. Vastaan sähköpostiisi.' && kiitos.leima && kiitos.luonnos === null, JSON.stringify(kiitos));
+    const sutra = await page.evaluate(() => ({ i: document.querySelector('.rk-sutra')?.dataset.sutra, k: document.querySelector('.rk-sutra__vards [lang=sa-Latn]')?.textContent,
+      t: document.querySelector('.rk-sutra blockquote')?.textContent.trim() || '', l: document.querySelector('.rk-sutra figcaption')?.textContent }));
+    await page.reload({ waitUntil: 'load' });
+    const sama = await page.$eval('.rk-sutra', (f) => f.dataset.sutra);
+    rec('raksti', 'kiitos: arvottu joogasutrien ajatus (käsite, viesti, lähde) ja sama ajatus päivitettäessä',
+      ['Ahiṃsā', 'Satya', 'Aparigraha', 'Santoṣa', 'Tapas', 'Svādhyāya'].includes(sutra.k) && sutra.t.startsWith(sutra.k + ' on ') && sutra.l === 'Patañjali, Joogasutrat II.30–32' && sama === sutra.i,
+      JSON.stringify(sutra) + ' päivitys ' + sama);
+    /* Arvonta: uudet istunnot saavat eri ajatuksia, kaikki kuusi löytyvät jokaiselta kieleltä */
+    const nahdyt = new Set(), puuttuvat = [];
+    for (let n = 0; n < 14; n++) {
+      await ctx.clearCookies();
+      await page.goto(url('/raksti?nosutits=1', ['lv', 'en', 'fi'][n % 3]), { waitUntil: 'load' });
+      const r = await page.evaluate(() => [document.querySelector('.rk-sutra')?.dataset.sutra, document.querySelector('.rk-sutra blockquote')?.textContent.trim()]);
+      nahdyt.add(r[0]);
+      if (!r[1]) puuttuvat.push(n);
+    }
+    rec('raksti', 'kiitos: ajatus arvotaan lähettäjälle (useita eri ajatuksia 14 istunnossa, teksti joka kielellä)', nahdyt.size >= 3 && puuttuvat.length === 0,
+      [...nahdyt].join(',') + ' puuttuu ' + puuttuvat.join(','));
     rec('raksti', 'lähetys: kortti kantaan (aihe, lähtösivu, lähin paikka, koordinaatit, vastaustoive, kieli, IP vain tiivisteenä, posti lähti)',
       /^vieta\|karte\|[A-ZĀ-Ž][^|]+\|1\|1\|fi\|64\|jauns\|1$/.test(rivi), rivi);
     const otsakkeet = posti.split(/\r?\n\r?\n/)[0];

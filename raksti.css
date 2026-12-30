@@ -118,6 +118,15 @@
 .rk-nos h1{font:italic 500 clamp(2rem, 6.2vw, 2.8rem)/1.15 var(--karte-nosaukums); color:var(--karmins); margin:0 0 .3em}
 .rk-nos p{font-size:1.12rem; margin:0 0 .6em}
 .rk-nos__saites a{display:inline-block; padding:4px 0; font-weight:500}
+/* Kiitoksen ajatus joogasutrista: käsite, käännös, viesti käsialamaisena, lähde pienenä */
+.rk-sutra{margin:22px auto 22px; padding:18px 8px 16px; max-width:30rem; border-top:1px solid var(--linija); border-bottom:1px solid var(--linija);
+  animation:rk-esiin .9s ease-out 1.4s both}
+.rk-sutra__vards{margin:0 0 .4em; font:400 1.35rem/1.2 var(--virsraksts); color:var(--tinte)}
+.rk-sutra__tulk{font:400 1rem var(--teksts); color:var(--jura-teksts)}
+.rk-sutra blockquote{margin:0}
+.rk-sutra blockquote p{margin:0; font:italic 500 1.2rem/1.5 var(--karte-nosaukums); color:var(--tinte)}
+.rk-sutra figcaption{margin-top:.7em; font-size:.82rem; color:var(--jura-teksts)}
+@keyframes rk-esiin{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 
 .rk__ala{padding:26px 0 28px; font-size:.92rem; color:var(--jura-teksts)}
 .rk__ala p{margin:0}
