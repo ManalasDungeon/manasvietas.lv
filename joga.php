@@ -5,6 +5,9 @@ require_once __DIR__ . '/includes/apaksl.php';   // manāsvietās.lv: osoitteet,
  * Kieli: ?lang=en / ?lang=fi, oletus lv.
  * Siirretty manalasdungeon.lv:ltä manāsvietās.lv:lle 28.12.2026 (oma ilme säilyy); linkki etusivun Elpa-ryhmästä.
  * Studio: Asana-asema, Torikatu 5, 18100 Heinola — https://www.asana-asema.fi/
+ * Yoga Nidra -osio 31.12.2026 (Manan toive): määritelmä (myös tietoinen uni), perinteinen merkitys (Vishnun uni,
+ * Devīmāhātmya, samādhi, tantra), nyāsa ja tietoisuuden kierros, Satyananda 1976 + länsimainen rentoutusperinne, iRest, kahdeksan vaihetta,
+ * tutkimusnäyttö lähteineen, kotiharjoitus ja turvahuomautus (traumatausta). Lähteet $NIDRA_LAHTEET.
  */
 
 /* ---- Kieli ---- */
@@ -15,6 +18,14 @@ if (!in_array($lang, $supported, true)) { $lang = $default; }
 $homeUrl = lapa_url('', $lang);   // paluu manāsvietās.lv:n etusivulle samalla kielellä
 
 function jg_url(string $lg): string { return page_url('joga', $lg); }
+
+/* Yoga Nidran tutkimuslähteet (DOI) — järjestys sama kuin käännösten 'nidra_tutk'-listassa */
+$NIDRA_LAHTEET = [
+    ['Ghai ym., Annals of the New York Academy of Sciences 2025', 'https://doi.org/10.1111/nyas.70149'],
+    ['Systemaattinen katsaus (RCT), 2025', 'https://doi.org/10.1177/27683605251390728'],
+    ['Journal of Ayurveda and Integrative Medicine 2024', 'https://doi.org/10.1016/j.jaim.2023.100882'],
+    ['Kjaer ym., Cognitive Brain Research 2002', 'https://doi.org/10.1016/s0926-6410(01)00106-9'],
+];
 
 $STUDIO = [
     'site'   => 'https://www.asana-asema.fi/',
@@ -33,7 +44,7 @@ $TT = [
     'h1'      => 'Joga',
     'lead'    => 'Jogas vēsture un filozofija — un galvenokārt Core joga, mana pašreizējā mīļākā, kā arī dinamiskā vinyasa, ko praktizēju Heinolas jogas studijā Asana-asema.',
     'pj'      => ['Prānājāma', 'Prānājāma praksē', 'Pieci elpošanas vingrinājumi ar norādījumiem – dīrgha, sama vritti, udžaji, bhrāmarī un čandra bhedana. Lotoss rāda ritmu.', 'Sākt elpot'],
-    'nav'     => ['history' => 'Vēsture', 'philosophy' => 'Filozofija', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
+    'nav'     => ['history' => 'Vēsture', 'philosophy' => 'Filozofija', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'nidra' => 'Nidra', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko gaisa jogas nodarbībā studijā Asana-asema, Heinolā',
     'credit'  => 'Uzņemts studijā Asana-asema, Heinolā',
 
@@ -133,6 +144,46 @@ $TT = [
     'poses' => [['Phalakāsana', 'Planka'], ['Chaturaṅga daṇḍāsana', 'Zemā planka'], ['Vasiṣṭhāsana', 'Sānu planka'], ['Nāvāsana', 'Laiva'], ['Utkaṭāsana', '„Spēcīgā poza” jeb krēsls']],
     'flame' => 'Tapas aizdedz liesmu, svādhjāja ielūkojas tajā.',
 
+
+    'h_nidra' => 'Joga nidra – ceļojums dziļā atpūtā',
+    'nidra_p' => [
+      'Joga nidra jeb “jogas miegs”, arī “apzinātais miegs”, ir vadīta dziļa atslābināšanās, kurā ķermenis atpūšas kā dziļā miegā, bet apziņa paliek nomodā un vērojoša. Prakse notiek guļus uz muguras (śavāsana), sekojot vadītāja balsij. Tas ir stāvoklis starp miegu un nomodu — un no tā var atgriezties jebkurā brīdī.',
+      'Vārds nāk no sanskrita: yoga — “savienība” un nidrā — “miegs”. Senajos tekstos tas nenozīmēja praksi, bet stāvokli: Mahābhāratā Višnu atpūšas joga nidrā uz kosmiskā okeāna starp pasaules laikmetiem, bet tekstā “Devīmāhātmya” Yoganidrā ir dieviete. Daži viduslaiku hatha jogas teksti lieto šo vārdu dziļas meditācijas, samādhi, nozīmē, bet tantriskajā tradīcijā tas saistījās ar apziņu, kas saglabājas cauri nomodam, sapņiem un dziļam miegam.',
+      'Prakses svarīgākā sakne ir tantriskā nyāsa — “novietošana”: mantras un apziņu novietoja dažādās ķermeņa vietās, un uzmanība no ārējās pasaules pārgāja uz iekšējām sajūtām. Mūsdienu joga nidrā tas dzīvo kā apziņas ceļojums: vadītājs nosauc ķermeņa daļas vienu pēc otras — labās rokas īkšķis, rādītājpirksts, plaukstas locītava —, un uzmanība uz brīdi apstājas tur, nekustinot muskuļus.',
+      'Mūsdienu metodi izveidoja un padarīja pazīstamu Svami Satjananda Sarasvati Bihāras jogas skolā, sākot ar 1960. gadiem (grāmata “Yoga Nidra”, 1976). Viņš atbrīvoja nyāsu no rituālajām mantrām un izveidoja skaidru struktūru, kurai var sekot ikviens. Pētnieki norāda, ka mūsdienu forma smeļas arī Rietumu atslābināšanās tradīcijā — piemēram, pozitīvā nodoma, saṅkalpas, lietojums vairāk atgādina Rietumu relaksācijas terapijas nekā viduslaiku jogas tekstus. Rietumos pazīstamākā versija ir psihologa Ričarda Millera iRest.',
+      'No astoņām jogas daļām joga nidra pieder pratyāhārai: maņas pievēršas iekšup, un prāts atpūšas kā vērotājs.',
+    ],
+    'nidra_ogles' => 'Core jogā mēs iededzam uguni — joga nidrā ļaujam oglēm kvēlot.',
+    'h_nidra_v' => 'Astoņi posmi',
+    'nidra_v_sub' => 'Svami Satjanandas modelī prakse norit astoņos posmos — no ķermeņa uz prātu un atpakaļ.',
+    'nidra_v' => [
+      ['Sagatavošanās', 'Apgulies uz muguras, apsedzies un ļauj ķermenim iegrimt pamatā. Vispirms klausies apkārtnes skaņās.'],
+      ['Saṅkalpa', 'Nodoms: īss, skaidrs un pozitīvs teikums, ko prātā atkārto trīs reizes.'],
+      ['Apziņas ceļojums', 'Uzmanība pārvietojas no vienas ķermeņa daļas uz nākamo vadītāja nosauktajā secībā — ātri un bez piepūles.'],
+      ['Elpas vērošana', 'Seko elpai tādai, kāda tā ir, to nemainot. Bieži elpas skaita atpakaļgaitā.'],
+      ['Pretstati', 'Pārmaiņus izjūti pretējas sajūtas: smagumu un vieglumu, siltumu un vēsumu.'],
+      ['Tēli', 'Ātri mainīgi tēli — jūra, sveces liesma vai meža taka; tu tos vēro kā liecinieks.'],
+      ['Atkal saṅkalpa', 'Atkārto savu nodomu, kad prāts ir kluss un uztverošs.'],
+      ['Atgriešanās', 'Apziņa lēnām atgriežas elpā, ķermenī un telpā. Pakustini pirkstus, izstaipies un piecelies caur sānu.'],
+    ],
+    'h_nidra_t' => 'Ko saka pētījumi',
+    'nidra_t_sub' => 'Pētījumu kļūst arvien vairāk, taču daudzi no tiem ir nelieli. Rezultāti ir daudzsološi — tie nav ārstēšanas solījumi.',
+    'nidra_tutk' => [
+      ['Stress, trauksme, depresija', '2025. gada metaanalīzē joga nidra mazināja stresu, trauksmi un depresiju, salīdzinot gan ar aktīvām kontrolgrupām, gan ar grupām bez prakses.'],
+      ['Miegs', 'Randomizētu pētījumu pārskatā lielākā daļa pētījumu ziņoja par ātrāku iemigšanu, ilgāku miegu un labāku miega efektivitāti.'],
+      ['Asinsspiediens', 'Metaanalīze atbalsta joga nidru kā papildinājumu hipertensijas ārstēšanai.'],
+      ['Smadzenes un dopamīns', 'Kopenhāgenas PET pētījumā dopamīna izdalīšanās smadzeņu atlīdzības sistēmā joga nidras laikā pieauga par aptuveni 65 %. Pētījumā piedalījās tikai astoņi pieredzējuši jogas skolotāji.'],
+    ],
+    'h_nidra_k' => 'Izmēģini pats',
+    'nidra_k' => [
+      'Atvēli 20–40 minūtes mierīga laika. Vakars ir piemērots, taču prakse nav tas pats, kas gulēšana — mērķis ir palikt nomodā.',
+      'Apgulies uz muguras, apsedzies ar segu un vajadzības gadījumā paliec spilvenu zem ceļiem. Atpūtā ķermenis atdziest.',
+      'Pirms sākuma izvēlies saṅkalpu, piemēram, “Es esmu mierā un šajā brīdī”.',
+      'Izmanto vadītu ierakstu vai apmeklē vadītu nodarbību. Ja aizmiedz, tā ir ķermeņa ziņa par vajadzību pēc atpūtas.',
+    ],
+    'nidra_huom' => 'Praksi var pārtraukt jebkurā brīdī, atverot acis un pakustinot ķermeni. Dziļa atslābināšanās var izcelt virspusē spēcīgas emocijas vai atmiņas. Ja tev ir traumas pieredze vai tu saņem garīgās veselības aprūpi, praktizē kopā ar vadītāju un pastāsti viņam par savu situāciju.',
+    'nidra_lahde' => 'Avoti: Swami Satyananda Saraswati, “Yoga Nidra” (Bihar School of Yoga, 1976); Jason Birch, Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); pētījumi — skat. saites.',
+
     'h_studio' => 'Asana-asema, Heinola',
     'studio_p' => 'Dinamisko jogu praktizēju Heinolas jogas studijā Asana-asema, kas atrodas Torikatu ielā. Studijas mācību pamatā ir vinyasa stils: kustība plūst elpas ritmā, bieži mūzikas pavadībā, un tēmas mainās — no līdzsvara līdz pagriezieniem un ķermeņa centram. Studijā ir arī joga iesācējiem, Core joga, jin un power joga, kā arī gaisa joga.',
     'welcome' => 'Nāc izmēģināt bez bažām — iepriekšēja pieredze nav vajadzīga, un iesācējiem ir atsevišķas nodarbības.',
@@ -153,7 +204,7 @@ $TT = [
     'h1'      => 'Yoga',
     'lead'    => 'The history and philosophy of yoga — and above all Core yoga, my current favourite, along with dynamic Vinyasa, both of which I practice at the Asana-asema studio in Heinola.',
     'pj'      => ['Pranayama', 'Pranayama in practice', 'Five breathing exercises with instructions – dirgha, sama vritti, ujjayi, bhramari and chandra bhedana. The lotus keeps the rhythm.', 'Start breathing'],
-    'nav'     => ['history' => 'History', 'philosophy' => 'Philosophy', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
+    'nav'     => ['history' => 'History', 'philosophy' => 'Philosophy', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'nidra' => 'Nidra', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko in an aerial yoga class at Asana-asema, Heinola',
     'credit'  => 'Taken at Asana-asema, Heinola',
 
@@ -253,6 +304,46 @@ $TT = [
     'poses' => [['Phalakāsana', 'Plank'], ['Chaturaṅga daṇḍāsana', 'Low plank'], ['Vasiṣṭhāsana', 'Side plank'], ['Nāvāsana', 'Boat'], ['Utkaṭāsana', '“Fierce pose”, or chair']],
     'flame' => 'Tapas lights the flame; svadhyaya looks into it.',
 
+
+    'h_nidra' => 'Yoga Nidra – a journey into deep rest',
+    'nidra_p' => [
+      'Yoga nidra, “yogic sleep” or “conscious sleep”, is a guided deep relaxation in which the body rests as if in deep sleep while awareness stays awake and observant. It is practised lying on your back in śavāsana, guided by a teacher’s voice. The state lies between sleep and waking — and you can come back from it at any moment.',
+      'The word comes from Sanskrit: yoga, “union”, and nidrā, “sleep”. In the old texts it meant a state rather than a practice: in the Mahābhārata, Vishnu rests in yoga nidra on the cosmic ocean between the ages of the world, and in the Devīmāhātmya Yoganidrā is a goddess. Some medieval hatha yoga texts use the word for the deep meditative state of samādhi, and in the tantric tradition it was linked to awareness that persists through waking, dreaming and deep sleep.',
+      'The most important root of the practice is the tantric nyāsa, “placing”: mantras and awareness were placed on different points of the body, turning attention from the outer world to inner sensations. In modern yoga nidra this lives on as the rotation of awareness: the teacher names one body part at a time — right thumb, index finger, wrist — and attention rests there for a moment without moving the muscles.',
+      'The modern method was developed and made known by Swami Satyananda Saraswati at the Bihar School of Yoga from the 1960s onwards (the book Yoga Nidra, 1976). He stripped nyāsa of its ritual mantras and built a clear structure that anyone can follow. Scholars note that the modern form also draws on the Western relaxation tradition — the use of a positive intention, the saṅkalpa, resembles Western relaxation therapies more than medieval yoga texts. The best-known Western variant is psychologist Richard Miller’s iRest.',
+      'Among the eight limbs of yoga, yoga nidra belongs to pratyāhāra: the senses turn inward and the mind rests as a witness.',
+    ],
+    'nidra_ogles' => 'Core yoga lights the fire — yoga nidra lets the embers glow.',
+    'h_nidra_v' => 'Eight stages',
+    'nidra_v_sub' => 'In Swami Satyananda’s model the practice moves through eight stages — from the body to the mind and back.',
+    'nidra_v' => [
+      ['Preparation', 'Lie on your back, cover yourself and let the body sink into the floor. Listen to the sounds around you first.'],
+      ['Saṅkalpa', 'An intention: a short, clear and positive sentence you repeat silently three times.'],
+      ['Rotation of awareness', 'Attention moves from one body part to the next in the order the teacher names — quickly and without effort.'],
+      ['Breath awareness', 'You follow the breath as it is, without changing it. Breaths are often counted backwards.'],
+      ['Opposites', 'You feel opposite sensations in turn: heavy and light, warm and cool.'],
+      ['Images', 'Quickly changing images — the sea, a candle flame, a forest path — watched as a witness.'],
+      ['Saṅkalpa again', 'You repeat your intention while the mind is quiet and receptive.'],
+      ['Return', 'Awareness slowly returns to the breath, the body and the room. Move your fingers and toes, stretch and get up by rolling onto your side.'],
+    ],
+    'h_nidra_t' => 'What research says',
+    'nidra_t_sub' => 'Research is growing, but many studies are small. The results are promising — not promises of treatment.',
+    'nidra_tutk' => [
+      ['Stress, anxiety, depression', 'In a 2025 meta-analysis, yoga nidra reduced stress, anxiety and depression compared with both active comparison groups and groups without practice.'],
+      ['Sleep', 'In a review of randomised trials, most studies reported falling asleep faster, longer sleep and better sleep efficiency.'],
+      ['Blood pressure', 'A meta-analysis supports yoga nidra as a complement to the treatment of hypertension.'],
+      ['Brain and dopamine', 'In a Copenhagen PET study, dopamine release in the brain’s reward system rose by about 65% during yoga nidra. Only eight experienced yoga teachers took part.'],
+    ],
+    'h_nidra_k' => 'Try it yourself',
+    'nidra_k' => [
+      'Set aside 20–40 quiet minutes. Evening suits well, but the practice is not the same as sleeping — the aim is to stay awake.',
+      'Lie on your back, cover yourself with a blanket and, if needed, support your knees with a cushion. The body cools down as it rests.',
+      'Choose a saṅkalpa before you begin, for example “I am calm and present”.',
+      'Use a guided recording or join a guided class. If you fall asleep, it is your body telling you it needs rest.',
+    ],
+    'nidra_huom' => 'You can stop the practice at any moment by opening your eyes and moving your body. Deep relaxation can bring strong emotions or memories to the surface. If you have a history of trauma or are receiving mental health care, practise with a teacher and tell them about your situation.',
+    'nidra_lahde' => 'Sources: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch and Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); studies — see the links.',
+
     'h_studio' => 'Asana-asema, Heinola',
     'studio_p' => 'I practice dynamic yoga at Asana-asema, a yoga studio on Torikatu in Heinola. Its teaching is built on the Vinyasa style: movement flows with the breath, often to music, and the themes change from balance to twists and core work. The studio also offers yoga for beginners, Core yoga, yin and power yoga, and aerial yoga.',
     'welcome' => 'You’re welcome to come and give it a try — no experience needed, and there are classes just for beginners.',
@@ -273,7 +364,7 @@ $TT = [
     'h1'      => 'Jooga',
     'lead'    => 'Joogan historiaa ja filosofiaa – ja ennen kaikkea Core-jooga, tämänhetkinen suosikkini, sekä dynaaminen vinyasa, joita harrastan heinolalaisella Asana-asemalla.',
     'pj'      => ['Pranayama', 'Pranayama käytännössä', 'Viisi hengitysharjoitusta ohjeineen – dirgha, sama vritti, ujjayi, bhramari ja chandra bhedana. Lootus näyttää tahdin.', 'Aloita hengitys'],
-    'nav'     => ['history' => 'Historia', 'philosophy' => 'Filosofia', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
+    'nav'     => ['history' => 'Historia', 'philosophy' => 'Filosofia', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'nidra' => 'Nidra', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko ilmajoogatunnilla Asana-asemalla Heinolassa',
     'credit'  => 'Kuvattu Asana-asemalla Heinolassa',
 
@@ -372,6 +463,46 @@ $TT = [
     'h_poses' => 'Tulisia asanoita',
     'poses' => [['Phalakāsana', 'Lankku'], ['Chaturaṅga daṇḍāsana', 'Matala lankku'], ['Vasiṣṭhāsana', 'Sivulankku'], ['Nāvāsana', 'Vene'], ['Utkaṭāsana', '”voimakas asento” eli tuoli']],
     'flame' => 'Tapas sytyttää liekin, svadhyaya katsoo siihen.',
+
+
+    'h_nidra' => 'Yoga Nidra – matka syvään lepoon',
+    'nidra_p' => [
+      'Yoga nidra eli ”joogauni” tai ”tietoinen uni” on ohjattu syvärentoutus, jossa keho lepää kuin syvässä unessa, mutta tietoisuus pysyy hereillä ja havainnoivana. Harjoitus tehdään selinmakuulla, śavāsanassa, ohjaajan äänen johdattamana. Tila on unen ja valveen välissä – ja siitä voi palata milloin tahansa.',
+      'Sana tulee sanskritista: yoga, ”yhteys”, ja nidrā, ”uni”. Vanhoissa teksteissä se ei tarkoittanut harjoitusta vaan tilaa: Mahābhāratassa Vishnu lepää jooga nidrassa kosmisen meren päällä maailmankausien välissä, ja Devīmāhātmyassa Yoganidrā on jumalatar. Osa keskiaikaisista hathajoogan teksteistä käyttää sanaa syvän meditaation, samādhin, nimenä, ja tantrisessa perinteessä se liittyi tietoisuuteen, joka säilyy valveen, unen ja syvän unen yli.',
+      'Harjoituksen tärkein juuri on tantrinen nyāsa, ”asettaminen”: mantroja ja tietoisuutta asetettiin kehon eri kohtiin, jolloin huomio siirtyi ulkomaailmasta sisäisiin tuntemuksiin. Modernissa jooga nidrassa tämä elää tietoisuuden kierroksena: ohjaaja nimeää kehon osan kerrallaan – oikean käden peukalo, etusormi, ranne – ja huomio käy siellä hetken ilman, että lihaksia liikutetaan.',
+      'Nykymenetelmän kehitti ja teki tunnetuksi Swami Satyananda Saraswati Bihar School of Yogassa 1960-luvulta alkaen (kirja Yoga Nidra, 1976). Hän riisui nyāsasta rituaaliset mantrat ja rakensi tilalle selkeän rakenteen, jota kuka tahansa voi seurata. Tutkijoiden mukaan moderni muoto ammentaa myös länsimaisesta rentoutusperinteestä – esimerkiksi myönteisen aikeen, sankalpan, käyttö muistuttaa enemmän länsimaisia rentoutusterapioita kuin keskiaikaisia joogatekstejä. Länsimaissa tunnetuin muunnelma on psykologi Richard Millerin iRest.',
+      'Joogan kahdeksasta osasta jooga nidra kuuluu pratyāhāraan: aistit kääntyvät sisäänpäin, ja mieli lepää todistajana.',
+    ],
+    'nidra_ogles' => 'Core-jooga sytyttää tulen – jooga nidra antaa hiilloksen hehkua.',
+    'h_nidra_v' => 'Kahdeksan vaihetta',
+    'nidra_v_sub' => 'Swami Satyanandan mallissa harjoitus etenee kahdeksassa vaiheessa – kehosta mieleen ja takaisin.',
+    'nidra_v' => [
+      ['Valmistautuminen', 'Asetu selinmakuulle, peitä itsesi ja anna kehon painua alustaa vasten. Kuuntele ensin ympäristön ääniä.'],
+      ['Saṅkalpa', 'Aie: lyhyt, selkeä ja myönteinen lause, jonka toistat mielessäsi kolme kertaa.'],
+      ['Tietoisuuden kierros', 'Huomio kulkee kehon osasta toiseen ohjaajan nimeämässä järjestyksessä – nopeasti ja ponnistelematta.'],
+      ['Hengityksen tarkkailu', 'Seuraat hengitystä sellaisenaan, muuttamatta sitä. Usein hengityksiä lasketaan taaksepäin.'],
+      ['Vastakohdat', 'Koet vuorotellen vastakkaisia tuntemuksia: raskasta ja kevyttä, lämmintä ja viileää.'],
+      ['Mielikuvat', 'Nopeasti vaihtuvia mielikuvia – meri, kynttilän liekki tai metsäpolku – joita katsot todistajana.'],
+      ['Saṅkalpa uudelleen', 'Toistat aikeesi, kun mieli on hiljainen ja vastaanottavainen.'],
+      ['Paluu', 'Tietoisuus palaa hitaasti hengitykseen, kehoon ja huoneeseen. Liikuttele sormia ja varpaita, venyttele ja nouse kyljen kautta.'],
+    ],
+    'h_nidra_t' => 'Mitä tutkimus kertoo',
+    'nidra_t_sub' => 'Tutkimusta on yhä enemmän, mutta monet tutkimukset ovat pieniä. Tulokset ovat lupaavia – eivät hoitolupauksia.',
+    'nidra_tutk' => [
+      ['Stressi, ahdistus, masennus', 'Vuoden 2025 meta-analyysissa jooga nidra lievitti stressiä, ahdistusta ja masennusta sekä aktiivisiin vertailuryhmiin että ryhmiin ilman harjoitusta verrattuna.'],
+      ['Uni', 'Satunnaistettujen tutkimusten katsauksessa useimmat tutkimukset raportoivat nopeampaa nukahtamista, pidempää unta ja parempaa unen tehokkuutta.'],
+      ['Verenpaine', 'Meta-analyysi tukee jooga nidraa verenpainetaudin hoidon täydentäjänä.'],
+      ['Aivot ja dopamiini', 'Kööpenhaminalaisessa PET-tutkimuksessa dopamiinin vapautuminen aivojen palkitsemisjärjestelmässä lisääntyi jooga nidran aikana noin 65 %. Tutkittavia oli vain kahdeksan kokenutta joogaopettajaa.'],
+    ],
+    'h_nidra_k' => 'Kokeile itse',
+    'nidra_k' => [
+      'Varaa 20–40 minuuttia rauhallista aikaa. Ilta sopii hyvin, mutta harjoitus ei ole sama kuin nukkuminen – tavoitteena on pysyä hereillä.',
+      'Asetu selinmakuulle, peitä itsesi peitolla ja tue tarvittaessa polvet tyynyllä. Keho viilenee levossa.',
+      'Valitse saṅkalpa ennen aloitusta, esimerkiksi ”Olen rauhallinen ja läsnä”.',
+      'Käytä ohjattua äänitettä tai osallistu ohjatulle tunnille. Jos nukahdat, se on kehon viesti levon tarpeesta.',
+    ],
+    'nidra_huom' => 'Harjoituksen voi lopettaa milloin tahansa avaamalla silmät ja liikuttamalla kehoa. Syvä rentoutus voi nostaa pintaan voimakkaita tunteita tai muistoja. Jos taustallasi on trauma tai olet mielenterveyshoidossa, harjoittele ohjaajan kanssa ja kerro hänelle tilanteestasi.',
+    'nidra_lahde' => 'Lähteet: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch ja Jacqueline Hargreaves, ”Yoganidrā: An Understanding of the History and Context” (2015); tutkimukset – katso linkit.',
 
     'h_studio' => 'Asana-asema, Heinola',
     'studio_p' => 'Harjoittelen dynaamista joogaa Asana-asemalla, heinolalaisessa joogastudiossa Torikadulla. Studion opetus perustuu vinyasa-tyyliin: liike virtaa hengityksen tahdissa, usein musiikin kanssa, ja teemat vaihtelevat tasapainosta kiertoihin ja keskivartaloon. Tarjolla on myös joogaa aloittelijoille, Core-joogaa, yin- ja power-joogaa sekä ilmajoogaa.',
@@ -610,6 +741,50 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
             </ul>
 
             <p class="jg-flame"><?= h($T['flame']) ?></p>
+        </section>
+
+        <!-- ===== Yoga Nidra: syvä lepo (31.12.2026) ===== -->
+        <section class="jg-section jg-nidra" id="nidra" aria-labelledby="nidra-h">
+            <h2 class="jg-h2" id="nidra-h"><?= h($T['h_nidra']) ?></h2>
+            <div class="jg-nidra__intro">
+                <?php foreach ($T['nidra_p'] as $p): ?>
+                <p><?= str_replace(['śavāsana', 'nyāsa', 'pratyāhāra', 'samādhi', 'Yoganidrā'], ['<span lang="sa-Latn">śavāsana</span>', '<span lang="sa-Latn">nyāsa</span>', '<span lang="sa-Latn">pratyāhāra</span>', '<span lang="sa-Latn">samādhi</span>', '<span lang="sa-Latn">Yoganidrā</span>'], h($p)) ?></p>
+                <?php endforeach; ?>
+            </div>
+            <p class="jg-nidra__hiillos"><?= h($T['nidra_ogles']) ?></p>
+
+            <h3 class="jg-h3"><?= h($T['h_nidra_v']) ?></h3>
+            <p class="jg-sub"><?= h($T['nidra_v_sub']) ?></p>
+            <ol class="jg-nv">
+                <?php foreach ($T['nidra_v'] as [$nimi, $teksti]): ?>
+                <li class="jg-nv__v"><span class="jg-nv__nimi"><?= h($nimi) ?></span> <span class="jg-nv__teksti"><?= h($teksti) ?></span></li>
+                <?php endforeach; ?>
+            </ol>
+
+            <h3 class="jg-h3"><?= h($T['h_nidra_t']) ?></h3>
+            <p class="jg-sub"><?= h($T['nidra_t_sub']) ?></p>
+            <ul class="jg-tutk">
+                <?php foreach ($T['nidra_tutk'] as $i => [$aihe, $teksti]): ?>
+                <li class="jg-tutk__k">
+                    <span class="jg-tutk__aihe"><?= h($aihe) ?></span>
+                    <span class="jg-tutk__teksti"><?= h($teksti) ?></span>
+                    <a class="jg-tutk__lahde" href="<?= h($NIDRA_LAHTEET[$i][1]) ?>" target="_blank" rel="noopener"><?= h($NIDRA_LAHTEET[$i][0]) ?> <span aria-hidden="true">↗&#xFE0E;</span></a>
+                </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <div class="jg-nidra__ala">
+                <div class="jg-nidra__kokeile">
+                    <h3 class="jg-h3"><?= h($T['h_nidra_k']) ?></h3>
+                    <ul>
+                        <?php foreach ($T['nidra_k'] as $k): ?>
+                        <li><?= h($k) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <p class="jg-nidra__huom" role="note"><?= h($T['nidra_huom']) ?></p>
+            </div>
+            <p class="jg-nidra__lahde"><?= h($T['nidra_lahde']) ?></p>
         </section>
 
         <!-- ===== Asana-asema ===== -->

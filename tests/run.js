@@ -334,6 +334,23 @@ async function checkJoga(browser) {
     await page.goto(url('/joga'), { waitUntil: 'load' });
     const pj = await page.evaluate(() => [...document.querySelectorAll('a[href*="pranajama"]')].map((a) => a.href));
     rec('jooga', 'joga: linkit Prānājāmaan vievät saman sivuston sivulle', pj.length >= 2 && pj.every((h) => h === 'https://xn--mansviets-7bbf.lv/pranajama'), pj.join());
+    /* Yoga Nidra -osio (31.12.2026): sisällysluettelossa, kahdeksan vaihetta, neljä tutkimusta DOI-linkein, turvahuomautus */
+    const nid = {};
+    for (const [lang, h2] of [['lv', 'Joga nidra – ceļojums dziļā atpūtā'], ['en', 'Yoga Nidra – a journey into deep rest'], ['fi', 'Yoga Nidra – matka syvään lepoon']]) {
+      await page.goto(url('/joga', lang), { waitUntil: 'load' });
+      nid[lang] = await page.evaluate((odotettu) => {
+        const s = document.querySelector('section#nidra');
+        if (!s) return 'ei osiota';
+        const doi = [...s.querySelectorAll('.jg-tutk__lahde')].map((a) => a.href);
+        const ok = s.querySelector('h2')?.textContent === odotettu && !!document.querySelector('.jg-toc a[href="#nidra"]') &&
+          s.querySelectorAll('.jg-nv > li').length === 8 && doi.length === 4 && doi.every((h) => h.startsWith('https://doi.org/10.')) &&
+          !!s.querySelector('.jg-nidra__huom[role=note]')?.textContent.trim() && s.querySelectorAll('[lang="sa-Latn"]').length >= 2 &&
+          s.compareDocumentPosition(document.querySelector('#studio')) === Node.DOCUMENT_POSITION_FOLLOWING;
+        return ok ? 'ok' : JSON.stringify({ h2: s.querySelector('h2')?.textContent, v: s.querySelectorAll('.jg-nv > li').length, doi });
+      }, h2);
+    }
+    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, ennen studiota)',
+      Object.values(nid).every((v) => v === 'ok'), JSON.stringify(nid));
     rec('alasivut', 'kaikki alasivut: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('jooga', 'joga', false, e.message.split('\n')[0]);
