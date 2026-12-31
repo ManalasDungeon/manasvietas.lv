@@ -345,11 +345,12 @@ async function checkJoga(browser) {
         const ok = s.querySelector('h2')?.textContent === odotettu && !!document.querySelector('.jg-toc a[href="#nidra"]') &&
           s.querySelectorAll('.jg-nv > li').length === 8 && doi.length === 4 && doi.every((h) => h.startsWith('https://doi.org/10.')) &&
           !!s.querySelector('.jg-nidra__huom[role=note]')?.textContent.trim() && s.querySelectorAll('[lang="sa-Latn"]').length >= 2 &&
+          !!s.querySelector('.jg-nidra__studio a[href="https://www.asana-asema.fi/tulevattapahtumat"]') &&
           s.compareDocumentPosition(document.querySelector('#studio')) === Node.DOCUMENT_POSITION_FOLLOWING;
         return ok ? 'ok' : JSON.stringify({ h2: s.querySelector('h2')?.textContent, v: s.querySelectorAll('.jg-nv > li').length, doi });
       }, h2);
     }
-    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, ennen studiota)',
+    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, Asana-aseman pop up -tunnit, ennen studiota)',
       Object.values(nid).every((v) => v === 'ok'), JSON.stringify(nid));
     rec('alasivut', 'kaikki alasivut: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {

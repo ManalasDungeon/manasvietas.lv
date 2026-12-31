@@ -668,3 +668,16 @@ html { scroll-behavior: smooth; }
   .jg-nv, .jg-tutk, .jg-nidra__ala { grid-template-columns: 1fr; }
   .jg-nidra__huom { margin-top: 0; }
 }
+
+/* Viittaus Asana-asemaan: jooga nidra pop up -tunteina (31.12.2026) */
+.jg-nidra__studio {
+  margin: 1.8rem 0 0; padding: 1.1rem 1.3rem; border-radius: 16px; background: #2f3a5c; color: #eef0f6;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 1.4rem;
+}
+.jg-nidra__studio p { margin: 0; flex: 1 1 26rem; line-height: 1.55; }
+.jg-nidra__nappi {
+  flex: none; display: inline-flex; align-items: center; gap: .35rem; padding: .6rem 1.15rem; border-radius: 30px;
+  background: #f5eee2; color: #2f3a5c; font-weight: 800; text-decoration: none; transition: background .2s;
+}
+.jg-nidra__nappi:hover { background: #fff; }
+.jg-nidra__nappi:focus-visible { outline: 2px solid #f5eee2; outline-offset: 3px; }

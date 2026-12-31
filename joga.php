@@ -30,6 +30,7 @@ $NIDRA_LAHTEET = [
 $STUDIO = [
     'site'   => 'https://www.asana-asema.fi/',
     'classes'=> 'https://www.asana-asema.fi/studiotunnit',
+    'events' => 'https://www.asana-asema.fi/tulevattapahtumat',   // pop up -tunnit, myös jooganidra (31.12.2026)
     'addr'   => 'Torikatu 5, 18100 Heinola',
 ];
 
@@ -182,6 +183,7 @@ $TT = [
       'Izmanto vadītu ierakstu vai apmeklē vadītu nodarbību. Ja aizmiedz, tā ir ķermeņa ziņa par vajadzību pēc atpūtas.',
     ],
     'nidra_huom' => 'Praksi var pārtraukt jebkurā brīdī, atverot acis un pakustinot ķermeni. Dziļa atslābināšanās var izcelt virspusē spēcīgas emocijas vai atmiņas. Ja tev ir traumas pieredze vai tu saņem garīgās veselības aprūpi, praktizē kopā ar vadītāju un pastāsti viņam par savu situāciju.',
+    'nidra_studio' => ['Asana-asemā Heinolā joga nidra ir pieejama pop-up nodarbībās, piemēram, kā gara, iezemējoša noslēguma atslābināšanās. Datumi atrodami studijas pasākumu kalendārā.', 'Gaidāmie pasākumi'],
     'nidra_lahde' => 'Avoti: Swami Satyananda Saraswati, “Yoga Nidra” (Bihar School of Yoga, 1976); Jason Birch, Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); pētījumi — skat. saites.',
 
     'h_studio' => 'Asana-asema, Heinola',
@@ -342,6 +344,7 @@ $TT = [
       'Use a guided recording or join a guided class. If you fall asleep, it is your body telling you it needs rest.',
     ],
     'nidra_huom' => 'You can stop the practice at any moment by opening your eyes and moving your body. Deep relaxation can bring strong emotions or memories to the surface. If you have a history of trauma or are receiving mental health care, practise with a teacher and tell them about your situation.',
+    'nidra_studio' => ['At Asana-asema in Heinola, yoga nidra is offered in pop-up classes, for example as a long, grounding final relaxation. Dates are in the studio’s event calendar.', 'Upcoming events'],
     'nidra_lahde' => 'Sources: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch and Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); studies — see the links.',
 
     'h_studio' => 'Asana-asema, Heinola',
@@ -502,6 +505,7 @@ $TT = [
       'Käytä ohjattua äänitettä tai osallistu ohjatulle tunnille. Jos nukahdat, se on kehon viesti levon tarpeesta.',
     ],
     'nidra_huom' => 'Harjoituksen voi lopettaa milloin tahansa avaamalla silmät ja liikuttamalla kehoa. Syvä rentoutus voi nostaa pintaan voimakkaita tunteita tai muistoja. Jos taustallasi on trauma tai olet mielenterveyshoidossa, harjoittele ohjaajan kanssa ja kerro hänelle tilanteestasi.',
+    'nidra_studio' => ['Asana-asemalla Heinolassa jooga nidraa on tarjolla pop up -tunneilla, esimerkiksi pitkänä ja maadoittavana loppurentoutuksena. Ajankohdat löytyvät studion tapahtumakalenterista.', 'Tulevat tapahtumat'],
     'nidra_lahde' => 'Lähteet: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch ja Jacqueline Hargreaves, ”Yoganidrā: An Understanding of the History and Context” (2015); tutkimukset – katso linkit.',
 
     'h_studio' => 'Asana-asema, Heinola',
@@ -783,6 +787,10 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
                     </ul>
                 </div>
                 <p class="jg-nidra__huom" role="note"><?= h($T['nidra_huom']) ?></p>
+            </div>
+            <div class="jg-nidra__studio">
+                <p><?= str_replace(['Asana-asemalla', 'Asana-asemā', 'Asana-asema'], ['<span class="jg-nowrap">Asana-asemalla</span>', '<span class="jg-nowrap">Asana-asemā</span>', '<span class="jg-nowrap">Asana-asema</span>'], h($T['nidra_studio'][0])) ?></p>
+                <a class="jg-nidra__nappi" href="<?= h($STUDIO['events']) ?>" target="_blank" rel="noopener"><?= h($T['nidra_studio'][1]) ?> <span aria-hidden="true">↗&#xFE0E;</span></a>
             </div>
             <p class="jg-nidra__lahde"><?= h($T['nidra_lahde']) ?></p>
         </section>
