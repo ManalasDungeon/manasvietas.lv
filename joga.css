@@ -681,3 +681,16 @@ html { scroll-behavior: smooth; }
 }
 .jg-nidra__nappi:hover { background: #fff; }
 .jg-nidra__nappi:focus-visible { outline: 2px solid #f5eee2; outline-offset: 3px; }
+
+/* Ohjattu harjoitus (äänite) */
+.jg-nidra__aani { margin: 1.8rem 0 0; padding: 1.2rem 1.3rem 1rem; border-radius: 16px; background: rgba(255,255,255,.75); border: 1px solid #dde1ec; max-width: 44rem; }
+.jg-nidra__aani-h { margin: 0 0 .3rem; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.2rem; color: #2f3a5c; }
+.jg-nidra__aani-p { margin: 0 0 .8rem; font-size: .95rem; line-height: 1.55; color: #45403b; }
+.jg-nidra__aani audio { width: 100%; height: 44px; }
+.jg-nidra__aani-lataa { margin: .5rem 0 0; font-size: .9rem; }
+.jg-nidra__aani-lataa a { color: #4a5578; display: inline-block; padding: 4px 0; }
+.jg-nidra__teksts { margin-top: .5rem; font-size: .92rem; }
+.jg-nidra__teksts summary { cursor: pointer; color: #2f3a5c; font-weight: 700; padding: 4px 0; }
+.jg-nidra__teksts div { max-height: 22rem; overflow: auto; margin-top: .4rem; padding-right: .4rem; }
+.jg-nidra__teksts div:focus-visible { outline: 2px solid #2f3a5c; outline-offset: 3px; }
+.jg-nidra__teksts p { margin: 0 0 .7rem; line-height: 1.55; color: #45403b; }

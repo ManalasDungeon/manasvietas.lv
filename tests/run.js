@@ -346,11 +346,15 @@ async function checkJoga(browser) {
           s.querySelectorAll('.jg-nv > li').length === 8 && doi.length === 4 && doi.every((h) => h.startsWith('https://doi.org/10.')) &&
           !!s.querySelector('.jg-nidra__huom[role=note]')?.textContent.trim() && s.querySelectorAll('[lang="sa-Latn"]').length >= 2 &&
           !!s.querySelector('.jg-nidra__studio a[href="https://www.asana-asema.fi/tulevattapahtumat"]') &&
+          !!s.querySelector('audio[controls][preload="none"][src*="audio/joga-nidra-lv.mp3"]') && s.querySelectorAll('.jg-nidra__teksts [lang=lv] p').length === 7 &&
           s.compareDocumentPosition(document.querySelector('#studio')) === Node.DOCUMENT_POSITION_FOLLOWING;
         return ok ? 'ok' : JSON.stringify({ h2: s.querySelector('h2')?.textContent, v: s.querySelectorAll('.jg-nv > li').length, doi });
       }, h2);
     }
-    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, Asana-aseman pop up -tunnit, ennen studiota)',
+    const mp3 = await page.request.get(url('/audio/joga-nidra-lv.mp3'), { headers: { Range: 'bytes=0-1023' } });
+    rec('jooga', 'joga: Yoga Nidra -äänite (MP3) latautuu, ja palvelin tukee osittaista latausta (Range)',
+      [200, 206].includes(mp3.status()) && (mp3.headers()['content-type'] || '').includes('audio/mpeg'), `${mp3.status()} ${mp3.headers()['content-type']}`);
+    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, äänite tekstivastineineen, Asana-aseman pop up -tunnit, ennen studiota)',
       Object.values(nid).every((v) => v === 'ok'), JSON.stringify(nid));
     rec('alasivut', 'kaikki alasivut: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {

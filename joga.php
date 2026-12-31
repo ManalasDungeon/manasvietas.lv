@@ -8,6 +8,7 @@ require_once __DIR__ . '/includes/apaksl.php';   // manāsvietās.lv: osoitteet,
  * Yoga Nidra -osio 31.12.2026 (Manan toive): määritelmä (myös tietoinen uni), perinteinen merkitys (Vishnun uni,
  * Devīmāhātmya, samādhi, tantra), nyāsa ja tietoisuuden kierros, Satyananda 1976 + länsimainen rentoutusperinne, iRest, kahdeksan vaihetta,
  * tutkimusnäyttö lähteineen, kotiharjoitus ja turvahuomautus (traumatausta). Lähteet $NIDRA_LAHTEET.
+ * Ohjattu harjoitus latviaksi audio/joga-nidra-lv.mp3 (Piper Aivars, 20 min; scripts/nidra/koosta.py), teksti includes/nidra_teksts_lv.php.
  */
 
 /* ---- Kieli ---- */
@@ -183,6 +184,7 @@ $TT = [
       'Izmanto vadītu ierakstu vai apmeklē vadītu nodarbību. Ja aizmiedz, tā ir ķermeņa ziņa par vajadzību pēc atpūtas.',
     ],
     'nidra_huom' => 'Praksi var pārtraukt jebkurā brīdī, atverot acis un pakustinot ķermeni. Dziļa atslābināšanās var izcelt virspusē spēcīgas emocijas vai atmiņas. Ja tev ir traumas pieredze vai tu saņem garīgās veselības aprūpi, praktizē kopā ar vadītāju un pastāsti viņam par savu situāciju.',
+    'nidra_audio' => ['Vadīta prakse (20 min)', 'Klausies joga nidru latviski — lēnā tempā, ar garām klusuma pauzēm un dziedošās bļodas skaņām. Balss ir sintezēta (Piper, Aivars). Vislabāk ar austiņām, guļus zem segas.', 'Lejupielādēt MP3 (14 MB)', 'Prakses teksts', 'Tavs pārlūks neatskaņo audio. Lejupielādē MP3 failu.'],
     'nidra_studio' => ['Asana-asemā Heinolā joga nidra ir pieejama pop-up nodarbībās, piemēram, kā gara, iezemējoša noslēguma atslābināšanās. Datumi atrodami studijas pasākumu kalendārā.', 'Gaidāmie pasākumi'],
     'nidra_lahde' => 'Avoti: Swami Satyananda Saraswati, “Yoga Nidra” (Bihar School of Yoga, 1976); Jason Birch, Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); pētījumi — skat. saites.',
 
@@ -344,6 +346,7 @@ $TT = [
       'Use a guided recording or join a guided class. If you fall asleep, it is your body telling you it needs rest.',
     ],
     'nidra_huom' => 'You can stop the practice at any moment by opening your eyes and moving your body. Deep relaxation can bring strong emotions or memories to the surface. If you have a history of trauma or are receiving mental health care, practise with a teacher and tell them about your situation.',
+    'nidra_audio' => ['Guided practice (20 min)', 'Listen to yoga nidra in Latvian — at a slow pace, with long silent pauses and singing-bowl sounds. The voice is synthetic (Piper, Aivars). Best with headphones, lying down under a blanket.', 'Download MP3 (14 MB)', 'Practice text (Latvian)', 'Your browser does not play audio. Download the MP3 file.'],
     'nidra_studio' => ['At Asana-asema in Heinola, yoga nidra is offered in pop-up classes, for example as a long, grounding final relaxation. Dates are in the studio’s event calendar.', 'Upcoming events'],
     'nidra_lahde' => 'Sources: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch and Jacqueline Hargreaves, “Yoganidrā: An Understanding of the History and Context” (2015); studies — see the links.',
 
@@ -505,6 +508,7 @@ $TT = [
       'Käytä ohjattua äänitettä tai osallistu ohjatulle tunnille. Jos nukahdat, se on kehon viesti levon tarpeesta.',
     ],
     'nidra_huom' => 'Harjoituksen voi lopettaa milloin tahansa avaamalla silmät ja liikuttamalla kehoa. Syvä rentoutus voi nostaa pintaan voimakkaita tunteita tai muistoja. Jos taustallasi on trauma tai olet mielenterveyshoidossa, harjoittele ohjaajan kanssa ja kerro hänelle tilanteestasi.',
+    'nidra_audio' => ['Ohjattu harjoitus (20 min)', 'Kuuntele jooga nidra latviaksi – hitaasti, pitkin hiljaisin tauoin ja äänimaljan kera. Ääni on puhesynteesiä (Piper, Aivars). Kuuntele mieluiten kuulokkeilla, makuulla peiton alla.', 'Lataa MP3 (14 Mt)', 'Harjoituksen teksti (latviaksi)', 'Selaimesi ei toista ääntä. Lataa MP3-tiedosto.'],
     'nidra_studio' => ['Asana-asemalla Heinolassa jooga nidraa on tarjolla pop up -tunneilla, esimerkiksi pitkänä ja maadoittavana loppurentoutuksena. Ajankohdat löytyvät studion tapahtumakalenterista.', 'Tulevat tapahtumat'],
     'nidra_lahde' => 'Lähteet: Swami Satyananda Saraswati, Yoga Nidra (Bihar School of Yoga, 1976); Jason Birch ja Jacqueline Hargreaves, ”Yoganidrā: An Understanding of the History and Context” (2015); tutkimukset – katso linkit.',
 
@@ -764,6 +768,21 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
                 <li class="jg-nv__v"><span class="jg-nv__nimi"><?= h($nimi) ?></span> <span class="jg-nv__teksti"><?= h($teksti) ?></span></li>
                 <?php endforeach; ?>
             </ol>
+
+            <figure class="jg-nidra__aani" aria-labelledby="nidra-aani-h">
+                <h3 class="jg-nidra__aani-h" id="nidra-aani-h"><?= h($T['nidra_audio'][0]) ?></h3>
+                <p class="jg-nidra__aani-p"><?= h($T['nidra_audio'][1]) ?></p>
+                <audio controls preload="none" src="<?= h(asset('audio/joga-nidra-lv.mp3')) ?>"><?= h($T['nidra_audio'][4]) ?></audio>
+                <p class="jg-nidra__aani-lataa"><a href="<?= h(asset('audio/joga-nidra-lv.mp3')) ?>" download="joga-nidra-latviski.mp3"><?= h($T['nidra_audio'][2]) ?></a></p>
+                <details class="jg-nidra__teksts">
+                    <summary><?= h($T['nidra_audio'][3]) ?></summary>
+                    <div lang="lv" tabindex="0" role="region" aria-label="<?= h($T['nidra_audio'][3]) ?>">
+                        <?php foreach ((require __DIR__ . '/includes/nidra_teksts_lv.php') as $kappale): ?>
+                        <p><?= str_replace('saṅkalpas', '<span lang="sa-Latn">saṅkalpas</span>', h($kappale)) ?></p>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
+            </figure>
 
             <h3 class="jg-h3"><?= h($T['h_nidra_t']) ?></h3>
             <p class="jg-sub"><?= h($T['nidra_t_sub']) ?></p>
