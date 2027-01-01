@@ -851,6 +851,12 @@ async function checkVitrupeSivut(browser) {
     const rb = await (await fetch(url('/robots.txt'))).text();
     rec('vitrupe', 'Vitrupen sivukartta uusilla osoitteilla ja mainittu robots.txt:ssä', s.status === 200 && !st.includes('manalasdungeon.lv') &&
       (st.match(/<loc>/g) || []).length === 12 && rb.includes('Sitemap: ' + VS + 'sitemap.xml'), `${s.status}`);
+    /* IndexNow: avaintiedosto juuressa, sisältönä pelkkä avain; ilmoitusskripti käyttää samaa avainta */
+    const avain = 'b548368f33a64238b97050708e85f19f';
+    const ak = await fetch(url('/' + avain + '.txt'));
+    const skripti = fs.readFileSync(path.join(JUURI, 'scripts', 'indexnow.py'), 'utf8');
+    rec('vitrupe', 'IndexNow-avain sivuston juuressa ja ilmoitusskriptissä', ak.status === 200 && (await ak.text()).trim() === avain &&
+      skripti.includes(`AVAIN = '${avain}'`), `${ak.status}`);
     const csp = (await fetch(url('/vitrupe/'))).headers.get('content-security-policy') || '';
     rec('vitrupe', "Vitrupen CSP: skriptit vain omasta osoitteesta, Google Maps -upotus sallittu", csp.includes("script-src 'self';") && csp.includes('frame-src https://www.google.com') && !csp.includes('report-uri'), csp);
     rec('vitrupe', 'Vitrupe: ei JS-virheitä eikä puuttuvia tiedostoja', virheet.length === 0, virheet.join(' | '));
