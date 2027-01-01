@@ -1,55 +1,45 @@
 <?php
 /**
- * Latvju zīmes — perinteiset latvialaiset merkit (kopio manalasdungeon.lv:n includes/zimes.php:stä).
+ * Latvju zīmes — perinteiset latvialaiset merkit.
  *
- * Jokainen merkki on pieni SVG-sisältö (viewBox 0 0 100 100, viiva currentColor, .t = täyte,
- * .s = ohuempi viiva). Etusivulla jokaisella osiolla on oma merkki (listassa ja kartan nastassa).
+ * Muodot ja nimet noudattavat zimes.id.lv:n merkkiluetteloa (piirretty uudelleen omin viivoin
+ * 1.1.2027). Jokainen merkki on pieni SVG-sisältö (viewBox 0 0 100 100, viiva currentColor,
+ * .t = täyte, .s = ohuempi viiva tiheille merkeille). Etusivulla jokaisella osiolla on oma merkki
+ * (listassa ja kartan nastassa), ja koristenauhassa näkyvät kaikki.
  */
 
 /** @return list<array{0: string, 1: string}> [tunniste, SVG:n sisältö] */
 function latvju_zimes(): array
 {
     return [
-        // Māras zīme: tasasivuinen kolmio kärki alaspäin (maa, aine)
-        ['maras-zime', '<path d="M14,24 H86 L50,84 Z"/>'],
-        // Māras līkloči: kaksi rinnakkaista siksakia
-        ['maras-likloci', '<path d="M8,42 L22,22 L36,42 L50,22 L64,42 L78,22 L92,42 M8,78 L22,58 L36,78 L50,58 L64,78 L78,58 L92,78"/>'],
-        // Zalktis: kiemurteleva käärme, pää oikealla
-        ['zalktis', '<path d="M10,62 C18,36 30,36 37,54 C44,72 56,72 63,54 C69,38 77,34 83,40"/><circle class="t" cx="86" cy="38" r="6.5"/>'],
-        // Jumis: kaksi ristikkäistä tähkää, yläpäät taipuvat alas
-        ['jumis', '<path d="M30,90 L70,24 L86,40 M70,90 L30,24 L14,40"/>'],
-        // Ugunskrusts: tuliristi, haarat taittuvat vastapäivään (kansanomainen pystyasento)
-        ['ugunskrusts', '<path d="M50,50 V15 H22 M50,50 H85 V22 M50,50 V85 H78 M50,50 H15 V78"/>'],
-        // Saule: kehä, keskipiste ja kahdeksan sädettä
-        ['saule', '<circle cx="50" cy="50" r="17"/><circle class="t" cx="50" cy="50" r="5"/><path d="M50,8 V22 M50,78 V92 M8,50 H22 M78,50 H92 M20,20 L30,30 M70,70 L80,80 M80,20 L70,30 M30,70 L20,80"/>'],
-        // Dieva zīme: suorakulmainen "katto" ja Dieva acs
-        ['dieva-zime', '<path d="M12,76 L50,38 L88,76"/><circle class="t" cx="50" cy="20" r="6.5"/>'],
-        // Auseklis: kahdeksansakarainen aamutähti (sama muoto kuin tunnuksessa)
-        ['auseklis', '<path class="s" transform="translate(50 50) scale(1.45)" d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/>'],
-        // Mēness: sirppi
-        ['meness', '<path d="M64,12 A39,39 0 1 0 64,88 A31,31 0 1 1 64,12 Z"/>'],
-        // Austras koks: aamunkoiton puu, oksat kohoavat
-        ['austras-koks', '<path d="M50,92 V12 M50,80 L24,60 V46 M50,80 L76,60 V46 M50,60 L30,44 V33 M50,60 L70,44 V33 M50,40 L37,30 V22 M50,40 L63,30 V22"/>'],
-        // Laimas slota: kuusenoksa / kalanruoto
-        ['laimas-slota', '<path d="M50,8 V92 M50,30 L32,14 M50,30 L68,14 M50,48 L28,30 M50,48 L72,30 M50,66 L26,47 M50,66 L74,47 M50,84 L28,66 M50,84 L72,66"/>'],
-        // Krustu krusts: risti, jonka jokaisen haaran päässä poikkiviiva
-        ['krustu-krusts', '<path d="M50,10 V90 M10,50 H90 M37,20 H63 M37,80 H63 M20,37 V63 M80,37 V63"/>'],
-        // Ūsiņš: kaksi selät vastakkain olevaa E-kirjainta (Ūsiņan hevoset)
-        ['usins', '<path d="M50,14 V86 M20,14 H80 M20,14 V31 M80,14 V31 M20,86 H80 M20,86 V69 M80,86 V69 M31,50 H69"/>'],
-        // Jāņu zīme: aurinkokehä ja sen läpi ulottuva risti
-        ['janu-zime', '<circle cx="50" cy="50" r="22"/><path d="M50,8 V92 M8,50 H92"/><circle class="t" cx="50" cy="50" r="5"/>'],
+        // Māras zīme: avoin V (maa, aine)
+        ['maras-zime', '<path d="M12,12 L50,88 L88,12"/>'],
+        // Saules zīme: kahdeksan sädettä ja kahdeksanlehtinen kehä, lehtien väli säteillä
+        ['saule', '<path class="s" d="M50,10 V90 M10,50 H90 M22,22 L78,78 M78,22 L22,78"/>'
+            . '<path class="s" d="M50,24 A10.6,10.6 0 0 1 68.4,31.6 A10.6,10.6 0 0 1 76,50 A10.6,10.6 0 0 1 68.4,68.4 A10.6,10.6 0 0 1 50,76'
+            . ' A10.6,10.6 0 0 1 31.6,68.4 A10.6,10.6 0 0 1 24,50 A10.6,10.6 0 0 1 31.6,31.6 A10.6,10.6 0 0 1 50,24 Z"/>'],
+        // Jumis: kaksi ristikkäistä tähkää, yläpäät taipuvat ulos ja alas
+        ['jumis', '<path d="M23,77 L77,23 L90,36 M77,77 L23,23 L10,36"/>'],
+        // Auseklis: aamutähti neljästä suorasta ja neljästä vinosta viivasta, yhtenä viivana kärjet terävinä
+        ['auseklis', '<path class="s" d="M31,12 L88,69 L12,69 L69,12 L69,88 L12,31 L88,31 L31,88 Z"/>'],
+        // Zalktis: kulmikas käärme, koukut molemmissa päissä
+        ['zalktis', '<path d="M40,62 L28,74 L10,56 L33,33 L67,67 L90,44 L72,26 L60,38"/>'],
+        // Austras koks: runko, latvan haarukka ja kaksi koukkupäistä oksaa
+        ['austras-koks', '<path d="M50,84 V16 M40,18 L50,28 L60,18 M50,62 L25,37 L11,51 L21,61 M50,62 L75,37 L89,51 L79,61"/>'],
+        // Taisnais Māras krusts: suora risti, jokaisen haaran lähellä poikkiviiva
+        ['maras-krusts', '<path d="M50,10 V90 M10,50 H90 M38.5,26.5 H61.5 M38.5,73.5 H61.5 M26.5,38.5 V61.5 M73.5,38.5 V61.5"/>'],
+        // Mēness krusts: kaksi paria ristikkäisiä vinoviivoja, kaikissa päissä koukku
+        ['meness-krusts', '<path class="s" d="M38,6 L27,17 L83,73 L94,62 M6,38 L17,27 L73,83 L62,94 M62,6 L73,17 L17,73 L6,62 M94,38 L83,27 L27,83 L38,94"/>'],
+        // Jānis: kolme rengasta, kaula ja haarautuvat jalat
+        ['janis', '<g class="s"><circle cx="50" cy="12" r="5"/><circle cx="38" cy="28" r="5"/><circle cx="62" cy="28" r="5"/>'
+            . '<path d="M43,40 V60 L26,90 M57,40 V60 L74,90 M38.5,92 L50,72 L61.5,92"/></g>'],
+        // Ūsiņš: kaksi yhdensuuntaista vinoviivaa vastakkaisin koukuin ja kaksi poikkiviivaa
+        ['usins', '<path class="s" d="M10,62 L18,70 L70,18 L62,10 M90,38 L82,30 L30,82 L38,90 M40,26 L73,59 M27,41 L60,74"/>'],
+        // Dievs: avoin Λ (taivaan katto)
+        ['dievs', '<path d="M10,84 L50,16 L90,84"/>'],
+        // Žagariņš: varsi ja kuusi ylöspäin aukeavaa kulmaa
+        ['zagarins', '<path class="s" d="M50,22 V94 M36,8 L50,22 L64,8 M36,20 L50,34 L64,20 M36,32 L50,46 L64,32 M36,44 L50,58 L64,44 M36,56 L50,70 L64,56 M36,68 L50,82 L64,68"/>'],
     ];
-}
-
-/** Puolikaari aloitusnäkymään: <div class="koti-kaari"> ja 14 merkkiä. */
-function latvju_zimju_kaari(): string
-{
-    $html = '<div class="koti-kaari">';
-    foreach (latvju_zimes() as $i => [$nimi, $sisalto]) {
-        $html .= '<span class="kaari__z" data-zime="' . $nimi . '" style="--i:' . $i . '">'
-            . '<svg viewBox="0 0 100 100" focusable="false">' . $sisalto . '</svg></span>';
-    }
-    return $html . '</div>';
 }
 
 /** Yksi merkki SVG:nä. Koristetta: aria-hidden. */

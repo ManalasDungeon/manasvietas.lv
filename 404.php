@@ -23,7 +23,7 @@ $T = [
 </head>
 <body class="kluda">
 <main id="saturs">
-    <?= zime_svg('krustu-krusts', 'zime kluda__z') ?>
+    <?= zime_svg('maras-krusts', 'zime kluda__z') ?>
     <h1><?= h($T['t']) ?></h1>
     <p><?= h($T['p']) ?></p>
     <p><a href="<?= h(lapa_url('', $lang)) ?>"><?= h($T['a']) ?></a></p>

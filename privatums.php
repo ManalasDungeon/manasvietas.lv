@@ -170,7 +170,7 @@ $loc = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang];
     <?= kielivalitsin('privatums', $lang) ?>
 </header>
 <main class="pr__lapa" id="saturs">
-    <?= zime_svg('dieva-zime', 'zime pr__z') ?>
+    <?= zime_svg('dievs', 'zime pr__z') ?>
     <h1><?= h($T['h1']) ?></h1>
     <p class="pr__ievads"><?= h($T['lead']) ?></p>
     <p class="pr__atj"><?= h($T['atj']) ?> <time datetime="<?= PR_PAIVITETTY ?>"><?= h($paivitetty) ?></time></p>

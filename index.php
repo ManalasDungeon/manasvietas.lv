@@ -55,7 +55,7 @@ foreach (mv_paikat() as [$nimi, $lon, $lat, $osio]) {
         . '<svg class="pin__z" x="' . ($x - 8) . '" y="' . ($y - 8) . '" width="16" height="16" viewBox="0 0 100 100">' . $kaikkiZimes[$zimeOsiolle[$osio]] . '</svg>'
         . '<text x="' . ($x + 17) . '" y="' . ($y + 6) . '">' . h($nimi) . '</text></g>';
 }
-$josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks', 'krustu-krusts', 'meness', 'janu-zime', 'usins', 'dieva-zime', 'laimas-slota'];
+$josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks', 'maras-krusts', 'meness-krusts', 'janis', 'usins', 'dievs', 'zagarins'];
 ?><!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
