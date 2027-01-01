@@ -5,6 +5,7 @@
  * oma latvju zīme listassa ja kartan nastassa; osion päällä (hiiri tai fokus) sen paikat korostuvat.
  */
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/apaksl.php';   // jakokuvan metatiedot
 require_once __DIR__ . '/includes/zimes.php';
 require_once __DIR__ . '/includes/osiot.php';
 
@@ -72,6 +73,8 @@ $josta = ['maras-zime', 'saule', 'jumis', 'auseklis', 'zalktis', 'austras-koks',
     <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(lapa_url('', $lang)) ?>">
     <meta property="og:locale" content="<?= $T['loc'] ?>">
+    <?= jakokuva_tagit('images/sakums_og.jpg', $T['title']) ?>
+    <?= sakums_ld($T['desc'], $lang) ?>
     <?= ikonit() ?>
     <?= head_fonts() ?>
 

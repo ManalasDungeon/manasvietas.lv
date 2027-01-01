@@ -95,6 +95,19 @@ async function checkEtusivu(browser) {
   page.on('pageerror', (e) => virheet.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') virheet.push(m.text()); });
   try {
+    /* hakukoneet ja jaot: etusivun, tietosuojan ja postikortin jakokuva repossa; etusivulla sivusto + tekijä (sameAs) */
+    for (const polku of ['/', '/privatums', '/raksti']) {
+      await page.goto(url(polku), { waitUntil: 'load' });
+      const kuva = await page.$eval('meta[property="og:image"]', (m) => m.content).catch(() => '');
+      const tiedosto = kuva.replace('https://raw.githubusercontent.com/ManalasDungeon/manasvietas.lv/main/', '');
+      rec('etusivu', `${polku}: jakokuva (og:image) on repossa`, kuva !== tiedosto && fs.existsSync(path.join(JUURI, tiedosto)), kuva);
+    }
+    await page.goto(url('/'), { waitUntil: 'load' });
+    const ld = await page.evaluate(() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph']; } catch (e) { return null; } });
+    const sivusto = ld?.find((g) => g['@type'] === 'WebSite'), tekija = ld?.find((g) => g['@type'] === 'Person');
+    rec('etusivu', 'etusivun rakenteinen data: WebSite (#sivusto) ja Person, sameAs manalasdungeon.lv, LinkedIn ja GitHub',
+      sivusto?.['@id'] === 'https://xn--mansviets-7bbf.lv/#sivusto' && sivusto.author?.['@id'] === tekija?.['@id'] &&
+      ['https://manalasdungeon.lv/', 'linkedin.com/in/', 'github.com/'].every((x) => (tekija.sameAs || []).some((u) => u.includes(x))), JSON.stringify(ld));
     for (const lang of KIELET) {
       const vastaus = await page.goto(url('/', lang), { waitUntil: 'load' });
       const r = await page.evaluate(() => ({

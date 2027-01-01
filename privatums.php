@@ -5,6 +5,7 @@
  * vain vieraskirjassa ja Raksti man -postikorteissa (30.12.); lisäksi Vitrupen Google Maps -kartta ja palvelinlokit. Päivitä PR_PAIVITETTY, kun sisältö muuttuu.
  */
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/apaksl.php';   // jakokuvan metatiedot
 require_once __DIR__ . '/includes/zimes.php';
 
 $lang = site_lang();
@@ -157,6 +158,7 @@ $loc = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang];
     <meta property="og:title" content="<?= h($T['title']) ?>">
     <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(lapa_url('privatums', $lang)) ?>">
+    <?= jakokuva_tagit('images/sakums_og.jpg', SITE_NAME) ?>
     <meta property="og:locale" content="<?= $loc ?>">
     <?= ikonit() ?>
     <?= head_fonts() ?>

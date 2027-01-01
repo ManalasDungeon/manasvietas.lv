@@ -121,6 +121,25 @@ function sivu_ld(string $tyyppi, string $nimi, string $kuvaus, string $url, stri
     return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
 }
 
+/**
+ * Etusivun rakenteinen data: sivusto (#sivusto, johon alasivut viittaavat) ja tekijä.
+ * sameAs yhdistää sivuston tekijän muihin julkisiin profiileihin.
+ */
+function sakums_ld(string $kuvaus, string $lang): string
+{
+    $tekija = ['@type' => 'Person', '@id' => SITE_URL . '#mana', 'name' => 'Marko Nakari', 'alternateName' => 'Mana',
+               'url' => SITE_URL, 'sameAs' => [MD_URL, 'https://www.linkedin.com/in/manalainen', 'https://github.com/ManalasDungeon']];
+    $data = ['@context' => 'https://schema.org', '@graph' => [
+        ['@type' => 'WebSite', '@id' => SITE_URL . '#sivusto', 'url' => SITE_URL, 'name' => SITE_NAME, 'alternateName' => 'manāsvietās.lv',
+         'description' => $kuvaus, 'inLanguage' => SITE_LANGS, 'author' => ['@id' => SITE_URL . '#mana'], 'publisher' => ['@id' => SITE_URL . '#mana']],
+        $tekija,
+        ['@type' => 'WebPage', '@id' => lapa_url('', $lang) . '#sivu', 'url' => lapa_url('', $lang), 'name' => SITE_NAME, 'description' => $kuvaus,
+         'inLanguage' => $lang, 'isPartOf' => ['@id' => SITE_URL . '#sivusto'], 'about' => ['@id' => SITE_URL . '#mana'],
+         'primaryImageOfPage' => jakokuva_ulkoinen('images/sakums_og.jpg')],
+    ]];
+    return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+}
+
 /** Alasivun fontit ja yhteiset tyylit <head>iin. */
 function apaksl_head(): string
 {

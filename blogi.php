@@ -9,13 +9,13 @@ katko_suoja();   // tietokantakatko → kolmikielinen 503-sivu tyhjän 500:n sij
 $lang = site_lang();
 
 $TT = [
-  'lv' => ['seo'=>'Manas ziņas: Marko Nakari blogs','desc'=>'Marko Nakari jaunumi un pieraksti, mēnešu arhīvs un ceļojums pa Latviju.',
+  'lv' => ['seo'=>'Manas ziņas: Marko Nakari blogs','desc'=>'Marko Nakari jaunumi un pieraksti: vietnes atjauninājumi, Vidzemes piekraste, joga un ceļojums pa Latviju. Mēnešu arhīvs, fotoattēli un RSS barotne.',
            'title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>koti_teksti('lv'),'empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
            'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.','more'=>'Lasīt tālāk','less'=>'Sakļaut'],
-  'en' => ['seo'=>'My news: Marko Nakari’s blog','desc'=>'Updates and notes from Marko Nakari, a monthly archive and a journey through Latvia.',
+  'en' => ['seo'=>'My news: Marko Nakari’s blog','desc'=>'News and notes from Marko Nakari: site updates, the Vidzeme coast, yoga and a journey through Latvia. A monthly archive, photos and an RSS feed.',
            'title'=>'My news','lead'=>'Updates and notes','back'=>koti_teksti('en'),'empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
            'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.','more'=>'Read more','less'=>'Show less'],
-  'fi' => ['seo'=>'Omat uutiset: Marko Nakarin blogi','desc'=>'Marko Nakarin päivitykset ja merkinnät, kuukausiarkisto ja Matka Latviassa -matkablogi.',
+  'fi' => ['seo'=>'Omat uutiset: Marko Nakarin blogi','desc'=>'Marko Nakarin uutiset ja merkinnät: sivuston päivitykset, Vidzemen rannikko, jooga ja matka halki Latvian. Kuukausiarkisto, kuvat ja RSS-syöte.',
            'title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>koti_teksti('fi'),'empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
            'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.','more'=>'Lue lisää','less'=>'Näytä vähemmän'],
 ];

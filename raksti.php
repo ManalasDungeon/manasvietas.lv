@@ -275,6 +275,7 @@ $tagad = new DateTimeImmutable('now', new DateTimeZone('Europe/Riga'));
     <meta property="og:title" content="<?= h($T['title']) ?>">
     <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(lapa_url('raksti', $lang)) ?>">
+    <?= jakokuva_tagit('images/raksti_og.jpg', $T['title']) ?>
     <meta property="og:locale" content="<?= $T['loc'] ?>">
     <?= ikonit() ?>
     <?= head_fonts() ?>
