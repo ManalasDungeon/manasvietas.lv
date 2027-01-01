@@ -83,7 +83,7 @@ foreach ($rows as $r) { $ryhmat[substr((string)$r['izveidots'], 0, 7)][] = $r; }
 <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/blogi_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<?= sivu_ld('Blog', $T['seo'], $T['desc'], blog_url($lang), $lang) ?>
+<?= sivu_ld('Blog', $T['title'], $T['desc'], blog_url($lang), $lang) ?>
 <link rel="alternate" type="application/rss+xml" title="Manas ziņas — RSS" href="<?= e(SITE_URL) ?>rss">
 <?= apaksl_head() ?>
 <link rel="stylesheet" href="/<?= e(asset('blogi.css')) ?>">

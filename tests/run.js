@@ -333,10 +333,10 @@ async function checkJoga(browser) {
         }));
         const kanoninen = 'https://xn--mansviets-7bbf.lv' + polku + (lang === 'lv' ? '' : '?lang=' + lang);
         const paluu = polku === '/pranajama' ? kanoninen.replace('pranajama', 'joga') : 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang);
-        rec('alasivut', `${polku} · ${lang}: 200, otsikko, canonical ja hreflang uudessa osoitteessa, paluu ${polku === '/pranajama' ? 'joogasivulle' : 'etusivulle'}, alatunniste, murupolku`,
+        rec('alasivut', `${polku} · ${lang}: 200, otsikko, canonical ja hreflang uudessa osoitteessa, paluu ${polku === '/pranajama' ? 'joogasivulle' : 'etusivulle'}, alatunniste, murupolku (lyhyt nimi = h1)`,
           v.status() === 200 && r.h1 === h1[lang] && r.title.endsWith('— Manās vietās') && r.canonical === kanoninen && r.hreflang === 4 &&
           r.paluu === paluu && r.kieli === lang.toUpperCase() && r.ala.length >= 2 && r.ala[1].startsWith('https://manalasdungeon.lv/') &&
-          Array.isArray(r.ld) && r.ld[0] === 'Manās vietās' && r.vanhat.length === 0, JSON.stringify(r));
+          Array.isArray(r.ld) && r.ld[0] === 'Manās vietās' && r.ld.at(-1) === h1[lang] && r.vanhat.length === 0, JSON.stringify(r));
         if (lang === 'lv') {
           const kuva = await page.$eval('meta[property="og:image"]', (m) => m.content).catch(() => '');
           const tiedosto = kuva.replace('https://raw.githubusercontent.com/ManalasDungeon/manasvietas.lv/main/', '');

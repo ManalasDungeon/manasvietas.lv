@@ -549,7 +549,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <meta name="twitter:card" content="summary_large_image">
-    <?= sivu_ld('WebPage', explode(' — ', $T['title'])[0], $T['desc'], jg_url($lang), $lang, [], ['about' => ['@type' => 'Thing', 'name' => $T['h1']]]) ?>
+    <?= sivu_ld('WebPage', $T['h1'], $T['desc'], jg_url($lang), $lang, [], ['about' => ['@type' => 'Thing', 'name' => $T['h1']]]) ?>
     <meta name="twitter:image" content="<?= h($ogImage) ?>">
 
     <?= apaksl_head() ?>

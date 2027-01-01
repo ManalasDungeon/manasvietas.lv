@@ -517,7 +517,7 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="<?= h($ogImage) ?>">
-    <?= sivu_ld('WebPage', explode(' — ', $T['title'])[0], $T['desc'], pj_url($lang), $lang, [[$T['joga'], $joogaUrl]], ['about' => ['@type' => 'Thing', 'name' => 'Prāṇāyāma']]) ?>
+    <?= sivu_ld('WebPage', $T['h1'], $T['desc'], pj_url($lang), $lang, [[$T['joga'], $joogaUrl]], ['about' => ['@type' => 'Thing', 'name' => 'Prāṇāyāma']]) ?>
 
     <?= apaksl_head() ?>
 
