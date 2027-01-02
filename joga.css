@@ -682,6 +682,12 @@ html { scroll-behavior: smooth; }
 .jg-nidra__nappi:hover { background: #fff; }
 .jg-nidra__nappi:focus-visible { outline: 2px solid #f5eee2; outline-offset: 3px; }
 
+/* Joogasivun kortti: Yoga Nidra omalla sivullaan (joga-nidra.php, 2.1.2027) */
+.jg-nidra__kortti-p { max-width: 40em; margin: .4rem 0 1.3rem; font-size: 1.04rem; color: #3b3530; }
+.jg-nidra--kortti .jg-nidra__nappi { background: #2f3a5c; color: #f6f1e4; min-height: 44px; }
+.jg-nidra--kortti .jg-nidra__nappi:hover { background: #1c2440; }
+.jg-nidra--kortti .jg-nidra__nappi:focus-visible { outline-color: #2f3a5c; }
+
 /* Ohjattu harjoitus (äänite) */
 .jg-nidra__aani { margin: 1.8rem 0 0; padding: 1.2rem 1.3rem 1rem; border-radius: 16px; background: rgba(255,255,255,.75); border: 1px solid #dde1ec; max-width: 44rem; }
 .jg-nidra__aani-h { margin: 0 0 .3rem; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.2rem; color: #2f3a5c; }

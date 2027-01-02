@@ -17,7 +17,7 @@ const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const KIELET = ['lv', 'en', 'fi'];
 const CFG = { viewports: { tietokone: { width: 1366, height: 900 }, puhelin: { width: 390, height: 844 } } };
-const OSIOT = ['vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'zinas', 'viesi', 'raksti'];
+const OSIOT = ['vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'nidra', 'zinas', 'viesi', 'raksti'];
 
 const tulokset = [];
 function rec(ryhma, nimi, ok, tieto = '') {
@@ -127,9 +127,9 @@ async function checkEtusivu(browser) {
       const kieliOk = (h) => (h.includes('/vitrupe/') ? h === 'https://xn--mansviets-7bbf.lv/vitrupe/' + (lang === 'lv' ? '' : lang + '/')
         : (lang === 'lv' ? !h.includes('lang=') : h.includes('lang=' + lang)));
       const okLinkit = r.linkit.every((h) => h.startsWith('https://xn--mansviets-7bbf.lv/') && kieliOk(h));
-      rec('etusivu', `etusivu · ${lang}: 200, h1, yhdeksän osiota merkkeineen, linkit kielen mukaan, kahdeksan nastaa`,
+      rec('etusivu', `etusivu · ${lang}: 200, h1, kymmenen osiota merkkeineen, linkit kielen mukaan, kahdeksan nastaa`,
         vastaus.status() === 200 && r.lang === lang && r.h1 === 'Manās vietās' && r.osiot.join() === OSIOT.join() &&
-        r.zimes === 9 && r.nastat === 8 && okLinkit && r.nykyinen === lang.toUpperCase(), JSON.stringify(r));
+        r.zimes === 10 && r.nastat === 8 && okLinkit && r.nykyinen === lang.toUpperCase(), JSON.stringify(r));
       rec('etusivu', `etusivu · ${lang}: otsikko ≤ 70, kuvaus 50–200, canonical ja hreflang (lv, en, fi, x-default)`,
         r.title.length <= 70 && r.desc.length >= 50 && r.desc.length <= 200 &&
         r.canonical === 'https://xn--mansviets-7bbf.lv/' + (lang === 'lv' ? '' : '?lang=' + lang) && r.hreflang === 'en,fi,lv,x-default',
@@ -245,7 +245,7 @@ async function checkSaavutettavuus(browser) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const page = await ctx.newPage();
     try {
-      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums', '/olematon-sivu']) {
+      for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/joga-nidra', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums', '/olematon-sivu']) {
         await page.goto(url(polku), { waitUntil: 'load' });
         /* kertaluonteiset tuloanimaatiot (esim. vieraskirjan kortit) loppuun ennen kontrastimittausta, enintään 3 s */
         await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
@@ -258,7 +258,7 @@ async function checkSaavutettavuus(browser) {
         const leveys = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         rec('saavutettavuus', `${polku} · ${nimi}: ei vaakavieritystä`, leveys <= 0, `${leveys} px`);
       }
-      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums']) {
+      if (mob) for (const polku of ['/', '/vidzeme', '/karte', '/joga', '/joga-nidra', '/pranajama', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums', '/viesu_gramata', '/raksti', '/vitrupe/', '/vitrupe/kuvat.php', '/privatums']) {
         const pienet = await page.goto(url(polku), { waitUntil: 'load' }).then(() => page.evaluate(() =>
           [...document.querySelectorAll('a,button')].filter((e) => { const b = e.getBoundingClientRect(); if (!(b.width > 0) || (b.width >= 24 && b.height >= 24)) return false;
             const isa = e.closest('p,li'); return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3); })   // linkki tekstin seassa: poikkeus (WCAG 2.5.8)
@@ -278,7 +278,7 @@ async function checkPalvelin() {
     rec('palvelin', '404: tuntematon osoite antaa 404:n ja oman sivun', e.status === 404 && eT.includes('Šī vieta nav kartē'), String(e.status));
     const s = await fetch(url('/sitemap.xml')); const sT = await s.text();
     const locs = [...sT.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'raksti', 'privatums', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
+    const odotetut = ['', 'vidzeme', 'karte', 'joga', 'joga-nidra', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'raksti', 'privatums', 'blogi/1-marraskuinen-aamu', 'blogi/2-testiuutinen-kaksi']
       .flatMap((sv) => KIELET.map((l) => 'https://xn--mansviets-7bbf.lv/' + sv + (l === 'lv' ? '' : '?lang=' + l)));
     rec('palvelin', 'sivukartta: kaikki sivut ja julkaistut blogipäivitykset kolmella kielellä hreflang-linkein (ei luonnosta)', s.status === 200 &&
       locs.join() === odotetut.join() && (sT.match(/hreflang=/g) || []).length === odotetut.length * 3, locs.join());
@@ -312,7 +312,7 @@ async function checkJoga(browser) {
   page.on('pageerror', (e) => virheet.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') virheet.push(m.text()); });
   try {
-    for (const [polku, h1] of [['/joga', { lv: 'Joga', en: 'Yoga', fi: 'Jooga' }], ['/pranajama', { lv: 'Prānājāma', en: 'Pranayama', fi: 'Pranayama' }],
+    for (const [polku, h1] of [['/joga', { lv: 'Joga', en: 'Yoga', fi: 'Jooga' }], ['/joga-nidra', { lv: 'Joga nidra latviski', en: 'Yoga Nidra in Latvian', fi: 'Yoga Nidra latviaksi' }], ['/pranajama', { lv: 'Prānājāma', en: 'Pranayama', fi: 'Pranayama' }],
         ['/vidzeme', { lv: 'Piedzīvo Vidzemi', en: 'Experience Vidzeme', fi: 'Koe Vidzeme' }], ['/karte', { lv: 'Vidzeme dzīvajā kartē', en: 'Vidzeme on a living map', fi: 'Vidzeme elävällä kartalla' }],
         ['/blogi', { lv: 'Manas ziņas', en: 'My news', fi: 'Omat uutiset' }], ['/celojums', { lv: 'Ceļojums pa Latviju', en: 'A journey through Latvia', fi: 'Matka halki Latvian' }],
         ['/viesu_gramata', { lv: 'Viesu grāmata', en: 'Guestbook', fi: 'Vieraskirja' }]]) {
@@ -347,28 +347,64 @@ async function checkJoga(browser) {
     await page.goto(url('/joga'), { waitUntil: 'load' });
     const pj = await page.evaluate(() => [...document.querySelectorAll('a[href*="pranajama"]')].map((a) => a.href));
     rec('jooga', 'joga: linkit Prānājāmaan vievät saman sivuston sivulle', pj.length >= 2 && pj.every((h) => h === 'https://xn--mansviets-7bbf.lv/pranajama'), pj.join());
-    /* Yoga Nidra -osio (31.12.2026): sisällysluettelossa, kahdeksan vaihetta, neljä tutkimusta DOI-linkein, turvahuomautus */
+    /* Yoga Nidra omalla sivullaan (2.1.2027): joogasivulla kortti (#nidra) ja sisällysluettelon linkki uudelle sivulle */
     const nid = {};
     for (const [lang, h2] of [['lv', 'Joga nidra – ceļojums dziļā atpūtā'], ['en', 'Yoga Nidra – a journey into deep rest'], ['fi', 'Yoga Nidra – matka syvään lepoon']]) {
       await page.goto(url('/joga', lang), { waitUntil: 'load' });
-      nid[lang] = await page.evaluate((odotettu) => {
+      const sivu = 'https://xn--mansviets-7bbf.lv/joga-nidra' + (lang === 'lv' ? '' : '?lang=' + lang);
+      nid[lang] = await page.evaluate(([odotettu, sivu]) => {
         const s = document.querySelector('section#nidra');
-        if (!s) return 'ei osiota';
-        const doi = [...s.querySelectorAll('.jg-tutk__lahde')].map((a) => a.href);
-        const ok = s.querySelector('h2')?.textContent === odotettu && !!document.querySelector('.jg-toc a[href="#nidra"]') &&
-          s.querySelectorAll('.jg-nv > li').length === 8 && doi.length === 4 && doi.every((h) => h.startsWith('https://doi.org/10.')) &&
-          !!s.querySelector('.jg-nidra__huom[role=note]')?.textContent.trim() && s.querySelectorAll('[lang="sa-Latn"]').length >= 2 &&
-          !!s.querySelector('.jg-nidra__studio a[href="https://www.asana-asema.fi/tulevattapahtumat"]') &&
-          !!s.querySelector('audio[controls][preload="none"][src*="audio/joga-nidra-lv.mp3"]') && s.querySelectorAll('.jg-nidra__teksts [lang=lv] p').length === 7 &&
+        if (!s) return 'ei korttia';
+        const ok = s.querySelector('h2')?.textContent === odotettu && document.querySelector('.jg-toc a[href="' + sivu + '"]') !== null &&
+          s.querySelector('a.jg-nidra__nappi')?.href === sivu && !s.querySelector('audio') &&
           s.compareDocumentPosition(document.querySelector('#studio')) === Node.DOCUMENT_POSITION_FOLLOWING;
-        return ok ? 'ok' : JSON.stringify({ h2: s.querySelector('h2')?.textContent, v: s.querySelectorAll('.jg-nv > li').length, doi });
-      }, h2);
+        return ok ? 'ok' : JSON.stringify({ h2: s.querySelector('h2')?.textContent, nappi: s.querySelector('a.jg-nidra__nappi')?.href });
+      }, [h2, sivu]);
     }
+    rec('jooga', 'joga: Yoga Nidra -kortti 3 kielellä (otsikko, painike ja sisällysluettelo vievät /joga-nidra-sivulle, ei soitinta, ennen studiota)',
+      Object.values(nid).every((v) => v === 'ok'), JSON.stringify(nid));
+    /* Yoga Nidra -sivu: soitin, 8 vaihetta kappaleina (ajat kasvavat, #t-linkit), pirms sāc, turvahuomautus, teksti, tutkimus DOI, Asana-asema, AudioObject */
+    const nds = {};
+    for (const lang of KIELET) {
+      await page.goto(url('/joga-nidra', lang), { waitUntil: 'load' });
+      nds[lang] = await page.evaluate(() => {
+        const v = [...document.querySelectorAll('.nd-posms')];
+        const ajat = v.map((a) => Number(a.dataset.t));
+        const doi = [...document.querySelectorAll('.jg-tutk__lahde')].map((a) => a.href);
+        let ld = null; try { ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0].mainEntity; } catch (e) { /* */ }
+        const ok = !!document.querySelector('.nd-aani audio[controls][preload="none"][src*="audio/joga-nidra-lv.mp3"]') &&
+          v.length === 8 && ajat[0] === 0 && ajat.every((t, i) => i === 0 || t > ajat[i - 1]) && ajat[7] < 1202 &&
+          v.every((a, i) => a.getAttribute('href').endsWith('#t=' + ajat[i]) && a.querySelector('time')) &&
+          document.querySelectorAll('#pirms li').length === 4 && !!document.querySelector('#pirms .jg-nidra__huom[role=note]')?.textContent.trim() &&
+          document.querySelectorAll('.nd-teksts [lang=lv] p').length === 7 && document.querySelectorAll('#kas [lang="sa-Latn"]').length >= 2 &&
+          doi.length === 4 && doi.every((h) => h.startsWith('https://doi.org/10.')) &&
+          !!document.querySelector('.jg-nidra__studio a[href="https://www.asana-asema.fi/tulevattapahtumat"]') &&
+          document.querySelectorAll('.nd-silta a').length === 2 && !!document.querySelector('.nd-kuu svg path') &&
+          ld?.['@type'] === 'AudioObject' && ld.duration === 'PT20M2S' && ld.inLanguage === 'lv' && ld.transcript.length > 3000;
+        return ok ? 'ok' : JSON.stringify({ n: v.length, ajat, doi: doi.length, ld: ld && ld['@type'] });
+      });
+    }
+    rec('jooga', 'joga-nidra: sivu 3 kielellä (soitin, 8 vaihetta ajat ja #t-linkit, pirms sāc, turvahuomautus, teksti, 4 tutkimusta DOI, Asana-asema, linkit, AudioObject)',
+      Object.values(nds).every((v) => v === 'ok'), JSON.stringify(nds));
+    /* Vaiheeseen hyppääminen: napautus asettaa äänitteen kohdan ja soivan vaiheen (testipalvelin ei tue Rangea, joten ääni stubataan) */
+    await page.goto(url('/joga-nidra', 'fi'), { waitUntil: 'load' });
+    const hyppy = await page.evaluate(async () => {
+      const a = document.querySelector('.nd-aani audio'); let t = 0;
+      Object.defineProperty(a, 'readyState', { get: () => 4 });
+      Object.defineProperty(a, 'currentTime', { get: () => t, set: (x) => { t = x; a.dispatchEvent(new Event('timeupdate')); } });
+      Object.defineProperty(a, 'paused', { get: () => false });
+      a.play = () => Promise.resolve();
+      const v = [...document.querySelectorAll('.nd-posms')];
+      v[3].click();
+      const eka = { t, nyt: v.findIndex((x) => x.getAttribute('aria-current') === 'step') };
+      a.currentTime = Number(v[5].dataset.t) + 20;
+      return { eka, toka: v.findIndex((x) => x.getAttribute('aria-current') === 'step'), t4: Number(v[3].dataset.t) };
+    });
+    rec('jooga', 'joga-nidra: vaiheen napautus siirtää äänitteen vaiheen alkuun ja soiva vaihe korostuu (aria-current)',
+      hyppy.eka.t === hyppy.t4 && hyppy.eka.nyt === 3 && hyppy.toka === 5, JSON.stringify(hyppy));
     const mp3 = await page.request.get(url('/audio/joga-nidra-lv.mp3'), { headers: { Range: 'bytes=0-1023' } });
     rec('jooga', 'joga: Yoga Nidra -äänite (MP3) latautuu, ja palvelin tukee osittaista latausta (Range)',
       [200, 206].includes(mp3.status()) && (mp3.headers()['content-type'] || '').includes('audio/mpeg'), `${mp3.status()} ${mp3.headers()['content-type']}`);
-    rec('jooga', 'joga: Yoga Nidra -osio 3 kielellä (sisällysluettelo, 8 vaihetta, 4 tutkimusta DOI-linkein, turvahuomautus, äänite tekstivastineineen, Asana-aseman pop up -tunnit, ennen studiota)',
-      Object.values(nid).every((v) => v === 'ok'), JSON.stringify(nid));
     rec('alasivut', 'kaikki alasivut: ei JS-virheitä eikä CSP-rikkeitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('jooga', 'joga', false, e.message.split('\n')[0]);
@@ -1174,7 +1210,7 @@ async function checkKatko() {
     }
     const s = await fetch(KO + '/sitemap.xml');
     const n = ((await s.text()).match(/<loc>/g) || []).length;
-    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 30, `${s.status} ${n}`);
+    rec('katko', 'tietokantakatko: sivukartta toimii silti (sivut ilman blogipäivityksiä)', s.status === 200 && n === 33, `${s.status} ${n}`);
   } catch (e) {
     rec('katko', 'katko', false, e.message);
   } finally { p.kill(); }

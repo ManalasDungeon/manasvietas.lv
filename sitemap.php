@@ -5,7 +5,7 @@
  */
 require_once __DIR__ . '/includes/kanta.php';
 require_once __DIR__ . '/includes/zinas.php';
-const SIVUT = ['', 'vidzeme', 'karte', 'joga', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'raksti', 'privatums'];
+const SIVUT = ['', 'vidzeme', 'karte', 'joga', 'joga-nidra', 'pranajama', 'blogi', 'celojums', 'viesu_gramata', 'raksti', 'privatums'];
 
 /** @param callable(string): string $url */
 function sivukartta_rivit(callable $url, ?string $lastmod = null): string

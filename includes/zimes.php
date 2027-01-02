@@ -35,6 +35,8 @@ function latvju_zimes(): array
             . '<path d="M43,40 V60 L26,90 M57,40 V60 L74,90 M38.5,92 L50,72 L61.5,92"/></g>'],
         // Ūsiņš: kaksi yhdensuuntaista vinoviivaa vastakkaisin koukuin ja kaksi poikkiviivaa
         ['usins', '<path class="s" d="M10,62 L18,70 L70,18 L62,10 M90,38 L82,30 L30,82 L38,90 M40,26 L73,59 M27,41 L60,74"/>'],
+        // Pilna Mēness zīme: täysikuu — kaksi selätysten olevaa E:tä ja pystyviiva välissä (Yoga Nidra)
+        ['pilna-meness', '<path d="M10,11 H36 V89 H10 M10,50 H36 M50,11 V89 M64,11 V89 H90 M64,11 H90 M64,50 H90"/>'],
         // Dievs: avoin Λ (taivaan katto)
         ['dievs', '<path d="M10,84 L50,16 L90,84"/>'],
         // Žagariņš: varsi ja kuusi ylöspäin aukeavaa kulmaa

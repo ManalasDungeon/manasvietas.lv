@@ -11,10 +11,10 @@ require_once __DIR__ . '/osiot.php';
 
 const VESTULES_TEMATI    = ['vieta', 'vitrupe', 'joga', 'kluda', 'cits'];
 /** Sivut, joiden linkistä kortti voidaan avata (?no=…); zina myös muodossa zina-ID. */
-const VESTULES_LAPAS     = ['sakums', 'vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'pranajama', 'blogi', 'zina', 'viesu_gramata', 'privatums'];
+const VESTULES_LAPAS     = ['sakums', 'vitrupe', 'vidzeme', 'karte', 'celojums', 'joga', 'joga-nidra', 'pranajama', 'blogi', 'zina', 'viesu_gramata', 'privatums'];
 /** Lähtösivun mukaan valmiiksi valittu aihe. */
 const VESTULES_LAPA_TEMATS = ['vitrupe' => 'vitrupe', 'vidzeme' => 'vieta', 'karte' => 'vieta', 'celojums' => 'vieta',
-                              'joga' => 'joga', 'pranajama' => 'joga'];
+                              'joga' => 'joga', 'joga-nidra' => 'joga', 'pranajama' => 'joga'];
 const VESTULES_MAX_VARDS  = 60;
 const VESTULES_MAX_EPASTS = 120;
 const VESTULES_MAX_TEKSTS = 2000;
