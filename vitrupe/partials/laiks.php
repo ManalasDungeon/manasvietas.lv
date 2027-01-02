@@ -252,6 +252,8 @@ if ($beach) {
   <?php $wx_kartta = ['lv' => ['Vitrupe un Vidzeme dzīvajā kartē', ''], 'en' => ['Vitrupe and Vidzeme on a living map', '?lang=en'], 'fi' => ['Vitrupe ja Vidzeme elävällä kartalla', '?lang=fi']][$wl] ?? ['Vitrupe un Vidzeme dzīvajā kartē', '']; ?>
   <p class="lv-weather__kartta"><a href="https://xn--mansviets-7bbf.lv/karte<?= $wx_kartta[1] ?>"><span aria-hidden="true">◉</span> <?= wx_h($wx_kartta[0]) ?> <span aria-hidden="true">→</span></a></p>
 
+  <?php require_once __DIR__ . '/../../includes/celu_kameras.php'; echo celu_kameras($wl, 'piekraste', 'lv'); ?>
+
   <p class="lv-weather__src">
     <?= wx_h($t['sources']) ?>:
     <a href="https://data.gov.lv/dati/lv/dataset/hidrometeorologiskie-noverojumi" rel="noopener" target="_blank">LVĢMC</a> (CC0),

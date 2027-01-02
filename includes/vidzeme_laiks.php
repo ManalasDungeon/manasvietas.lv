@@ -147,6 +147,8 @@ $vw_arrows = ['up' => '↑', 'down' => '↓', 'steady' => '→'];
     <p class="vz-rivers__note"><?= wx_h($vt['rivers_note']) ?></p>
     <?php endif; ?>
 
+    <?php require_once __DIR__ . '/celu_kameras.php'; echo celu_kameras($vl, 'vidzeme', 'vz'); ?>
+
     <?php if (!empty($vw['updated'])): $vw_upd = (new DateTime((string) $vw['updated']))->setTimezone($vw_tz); ?>
     <p class="vz-wx__foot">
         <?= wx_h($vt['sources']) ?>: <a href="https://www.meteo.lv/" target="_blank" rel="noopener">LVĢMC</a> (data.gov.lv, CC0),

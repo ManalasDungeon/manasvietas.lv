@@ -537,6 +537,18 @@ async function checkSaakaaviot(browser) {
       const taivasV = await page.locator('.vz-weather .taivas .taivas__teksti').innerText().catch(() => '');
       rec('sääkaaviot', `${vpName}: Vidzemen taivas (Cēsis: vuorokaudenaika ja sää)`, /^Cēsis nyt: (yö|aamuhämärä|päivä|iltahämärä) · /.test(taivasV), taivasV);
 
+      /* Tiekamerat: linkkikortti viralliseen liikennekarttaan (talvitila) Vidzeme- ja Vitrupe-sivulla, mahtuu ruutuun */
+      for (const [polku, sel, koordit] of [['/vidzeme', '.vz-kameras', '#8/57.30/25.00'], ['/vitrupe/', '.lv-kameras', '#10/57.62/24.40']]) {
+        await page.goto(url(polku, 'fi'), { waitUntil: 'load' });
+        const k = await page.evaluate(([s]) => { const a = document.querySelector(s); const l = a?.querySelector('a');
+          if (!a || !l) return null; a.scrollIntoView(); const r = a.getBoundingClientRect(), lr = l.getBoundingClientRect();
+          return { href: l.getAttribute('href'), target: l.target, rel: l.rel, otsikko: a.querySelector('h3')?.textContent || '',
+                   mahtuu: r.left >= 0 && r.right <= document.documentElement.clientWidth + 1, korkeus: lr.height }; }, [sel]);
+        rec('sääkaaviot', `${vpName}: ${polku} tiekamerat-kortti avaa liikennekartan oikeaan kohtaan`,
+          !!k && k.href === 'https://map.transportdata.gov.lv/public?mode=winter' + koordit && k.target === '_blank' && /noopener/.test(k.rel) &&
+          k.otsikko === 'Tiekamerat ja ajokeli' && k.mahtuu && k.korkeus >= 44, JSON.stringify(k));
+      }
+
     } catch (e) {
       rec('sääkaaviot', `${vpName}: sääkaaviot`, false, e.message.split('\n')[0]);
     } finally {

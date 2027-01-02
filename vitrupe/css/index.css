@@ -453,6 +453,26 @@ a.lv-zimogs:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: 
 .lv-weather__kartta a { color: var(--lv-red); font-weight: 800; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: .1rem; }
 .lv-weather__kartta a:hover { color: var(--lv-red-dark, #6e1223); }
 .lv-weather__src a { color: var(--lv-red); }
+/* Ceļu kameras: linkkikortti viralliseen liikennekarttaan (includes/celu_kameras.php) */
+.lv-kameras {
+  display: grid; grid-template-columns: auto 1fr auto; gap: .9rem 1.1rem; align-items: center;
+  margin: 1.4rem 0 0; padding: 1rem 1.15rem; background: var(--lv-cream); border: 1px solid rgba(158,27,50,.15);
+  border-left: 4px solid var(--lv-amber, #C08A2E); border-radius: 14px; text-align: left;
+}
+.lv-kameras__ikoni svg { width: 30px; height: 30px; fill: none; stroke: var(--lv-red); stroke-width: 1.6; stroke-linejoin: round; display: block; }
+.lv-kameras__otsikko { margin: 0 0 .2rem; font-size: 1.02rem; font-weight: 700; color: var(--lv-ink); }
+.lv-kameras__teksti p { margin: 0; font-size: .92rem; line-height: 1.45; }
+.lv-kameras__teksti .lv-kameras__lahde { margin-top: .3rem; font-size: .76rem; color: #6b5a4e; }
+.lv-kameras__linkki {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: .55rem 1rem; border-radius: 999px;
+  background: var(--lv-red); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.lv-kameras__linkki:hover, .lv-kameras__linkki:focus-visible { background: var(--lv-red-dark, #6E1223); color: #fff; }
+@media (max-width: 640px) {
+  .lv-kameras { grid-template-columns: auto 1fr; }
+  .lv-kameras__linkki { grid-column: 1 / -1; justify-self: start; }
+}
+
 
 @media (max-width: 576px) {
   .lv-weather { margin: 3rem auto; }
